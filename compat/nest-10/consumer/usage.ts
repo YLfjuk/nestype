@@ -11,7 +11,7 @@ import {
 import { ConfigModule, ConfigService, registerAs } from "@nestjs/config";
 import { z } from "zod";
 
-import { factory, InjectToken, optional, provide, token } from "nestmore";
+import { buildModule, factory, InjectToken, optional, provide, token } from "nestmore";
 import type { TokenValue } from "nestmore";
 import { validated } from "nestmore/config";
 import type { ConfigShape, TypedConfigService } from "nestmore/config";
@@ -112,8 +112,34 @@ const { ConfigurableModuleClass } = new ConfigurableModuleBuilder<{
 @Module({})
 class DbModule extends ConfigurableModuleClass {}
 
+type CacheOptions = {
+	readonly url: string;
+};
+
+const { ConfigurableModuleClass: CacheModuleClass, MODULE_OPTIONS_TOKEN: CACHE_OPTIONS } =
+	buildModule(new ConfigurableModuleBuilder<CacheOptions>().setClassMethodName("forRoot"));
+
+@Module({
+	providers: [
+		provide(DB, { inject: [CACHE_OPTIONS], useFactory: (options) => connect(options.url) }),
+	],
+	exports: [DB],
+})
+class CacheModule extends CacheModuleClass {}
+
+CacheModule.forRootAsync({
+	inject: [DB_URL, Logger],
+	// @ts-expect-error The parameters are in the wrong order.
+	useFactory: (_logger: Logger, url: string) => ({ url }),
+});
+
 @Module({
 	imports: [
+		CacheModule.forRootAsync({
+			imports: [ConfigModule.forFeature(dbConfig)],
+			inject: [dbConfig, optional(Metrics)],
+			useFactory: ({ host, port }, metrics) => ({ url: `${host}:${port}/${metrics?.count}` }),
+		}),
 		ConfigModule.forRoot({ load: [dbConfig] }),
 		DbModule.forRootAsync(
 			factory({

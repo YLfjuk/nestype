@@ -8,7 +8,7 @@ import * as nestmore from "nestmore";
 import * as nestmoreConfig from "nestmore/config";
 import * as nestmoreHttp from "nestmore/http";
 
-const { factory, InjectToken, optional, provide, token } = nestmore;
+const { buildModule, factory, InjectToken, optional, provide, token } = nestmore;
 const { ConfigValidationError, validated } = nestmoreConfig;
 const { ValidBody, ValidParam, ValidQuery } = nestmoreHttp;
 
@@ -32,6 +32,10 @@ type HttpApplication = {
 };
 
 type ModuleImport = NonNullable<nestmore.AsyncFactoryOptions<unknown, []>["imports"]>[number];
+
+type ModuleBuilder = Parameters<
+	typeof nestmore.buildModule<{ readonly url: string }, "register", "create", object>
+>[0];
 
 type ConfigFactory = () => Promise<Record<string, unknown>>;
 
@@ -240,6 +244,39 @@ export const defineCompatSuite = (modules: CompatModules) => {
 							},
 						}),
 					),
+				],
+			});
+
+			expect(context.get(MODULE_OPTIONS_TOKEN, { strict: false })).toEqual({
+				url: "localhost:5432",
+			});
+			await context.close();
+		});
+	});
+
+	describe("buildModule", () => {
+		it("configures a module without factory", async () => {
+			const dbConfig = loadDbConfig("5432");
+			const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN } = buildModule(
+				// The builder's type differs between NestJS versions.
+				// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+				new modules.ConfigurableModuleBuilder() as unknown as ModuleBuilder,
+			);
+			class DbModule extends ConfigurableModuleClass {}
+
+			const context = await createContext({
+				imports: [
+					DbModule.registerAsync({
+						// The module type differs between NestJS versions.
+						// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+						imports: [ConfigModule.forFeature(dbConfig) as ModuleImport],
+						inject: [dbConfig, optional(MISSING)],
+						useFactory: ({ host, port }, missing) => {
+							expect(missing).toBeUndefined();
+
+							return { url: `${host}:${port}` };
+						},
+					}),
 				],
 			});
 

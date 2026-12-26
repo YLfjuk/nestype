@@ -24,6 +24,8 @@ take this shape.
 - The value a provider supplies must be assignable to its token's type.
 - `factory` builds the async options of a dynamic module, with the same parameter
   types as `provide`. The module checks the result.
+- `buildModule` builds a configurable module whose async method infers the factory's
+  parameter types by itself. It accepts every option the NestJS method accepts.
 - `provide` returns an ordinary NestJS provider object, which can be listed
   next to providers written without nestmore.
 
