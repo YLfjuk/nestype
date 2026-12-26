@@ -2,11 +2,8 @@ import "reflect-metadata";
 
 import { createRequire } from "node:module";
 
-import {
-	type ConfigurableModuleAsyncOptions,
-	ConfigurableModuleBuilder,
-	type Provider,
-} from "@nestjs/common";
+import { ConfigurableModuleBuilder } from "@nestjs/common";
+import type { ConfigurableModuleAsyncOptions, Provider } from "@nestjs/common";
 import { ConfigModule, ConfigService, registerAs } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";

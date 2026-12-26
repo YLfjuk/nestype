@@ -1,6 +1,7 @@
 import { Inject } from "@nestjs/common";
 
-import { type RequiredDependency, toInjectionToken, type TokenValue } from "./token.ts";
+import { toInjectionToken } from "./token.ts";
+import type { RequiredDependency, TokenValue } from "./token.ts";
 
 type Constructor = abstract new (...args: never) => unknown;
 
@@ -8,9 +9,9 @@ type ParameterAt<C, I extends number> = C extends abstract new (...args: infer P
 	? P[I]
 	: never;
 
-interface ParameterMismatch<T> {
+type ParameterMismatch<T> = {
 	readonly "The parameter's type does not accept the token's value": T;
-}
+};
 
 /** Decorates a constructor parameter whose type must accept `T`. */
 export type InjectTokenDecorator<T> = <C extends Constructor, const I extends number>(

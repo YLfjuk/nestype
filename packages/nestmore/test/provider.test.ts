@@ -140,10 +140,10 @@ describe("provide", () => {
 });
 
 describe("factory", () => {
-	interface Options {
+	type Options = {
 		readonly type: "postgres" | "sqlite";
 		readonly url: string;
-	}
+	};
 
 	@Module({})
 	class DbModule {}

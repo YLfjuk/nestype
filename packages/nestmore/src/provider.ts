@@ -36,21 +36,19 @@ export type ExistingSpec<T, E extends InjectionToken> = {
 	readonly useExisting: E & (TokenValue<E> extends T ? unknown : ValueBrand<T>);
 };
 
-/** The options {@link factory} takes. */
-export interface FactoryOptions<R, I extends ReadonlyArray<Dependency>> {
-	/** The modules that provide the dependencies. */
+export type FactoryOptions<R, I extends ReadonlyArray<Dependency>> = {
 	readonly imports?: NonNullable<ModuleMetadata["imports"]>;
 	/** The dependencies NestJS passes to `useFactory`, in order. */
 	readonly inject?: I;
 	readonly useFactory: (...dependencies: TokenValues<I>) => R;
-}
+};
 
-/** The async options {@link factory} builds, in the form NestJS modules take. */
-export interface AsyncFactoryOptions<R, I extends ReadonlyArray<Dependency>> {
+/** Its arrays are mutable, because NestJS modules declare them that way. */
+export type AsyncFactoryOptions<R, I extends ReadonlyArray<Dependency>> = {
 	imports?: NonNullable<ModuleMetadata["imports"]>;
 	inject: Array<InjectionToken | OptionalFactoryDependency>;
 	useFactory: (...dependencies: TokenValues<I>) => R;
-}
+};
 
 type SpecKey =
 	| "useFactory"
