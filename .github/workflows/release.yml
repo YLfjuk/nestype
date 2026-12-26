@@ -31,9 +31,6 @@ jobs:
             - run: pnpm run build
             - run: pnpm run test
             - run: pnpm exec changeset pack --out-dir "$RUNNER_TEMP/pack"
-            # changeset pack skips private packages, and nestmore is private until its
-            # first release. Remove this step when the package becomes public.
-            - run: pnpm --filter nestmore pack --pack-destination "$RUNNER_TEMP/private-pack"
 
     publish:
         name: Publish
