@@ -33,6 +33,9 @@
 		"*": {
 			"config": [
 				"./dist/config.d.cts"
+			],
+			"http": [
+				"./dist/http.d.cts"
 			]
 		}
 	},
@@ -47,6 +50,11 @@
 			"import": "./dist/config.js",
 			"require": "./dist/config.cjs"
 		},
+		"./http": {
+			"@nestmore/dev.src": "./src/http.ts",
+			"import": "./dist/http.js",
+			"require": "./dist/http.cjs"
+		},
 		"./package.json": "./package.json"
 	},
 	"publishConfig": {
@@ -58,6 +66,10 @@
 			"./config": {
 				"import": "./dist/config.js",
 				"require": "./dist/config.cjs"
+			},
+			"./http": {
+				"import": "./dist/http.js",
+				"require": "./dist/http.cjs"
 			},
 			"./package.json": "./package.json"
 		},

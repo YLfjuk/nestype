@@ -47,11 +47,11 @@ unchecked version.
 
 ## Runtime boundary
 
-**NestJS is a peer dependency.** `InjectToken` calls `Inject` from the consumer's
-copy of `@nestjs/common`. The other helpers build plain objects that NestJS
-already understands. The consumer's own copy of NestJS does all resolution, so
-nestmore works across NestJS majors and module formats without loading a second
-copy.
+**NestJS is a peer dependency.** `InjectToken` and the request decorators call
+NestJS's own decorators from the consumer's copy of `@nestjs/common`. The other
+helpers build plain objects that NestJS already understands. The consumer's own
+copy of NestJS does all resolution, so nestmore works across NestJS majors and
+module formats without loading a second copy.
 
 **One entry point per area.** The root entry point holds the token and provider
 helpers. Other areas get their own subpath, such as `nestmore/config`, so an
@@ -92,6 +92,20 @@ literal type of its namespace, so `ConfigShape` takes the namespaces keyed by
 name. `TypedConfigService` reuses the `ConfigService` instance through a typed
 token instead of subclassing it.
 
+## Request validation
+
+**The decorators validate by themselves.** `ValidBody`, `ValidQuery`, and
+`ValidParam` attach a pipe with the schema to NestJS's own decorator, so they need
+no global pipe and behave the same in NestJS 10, 11, and 12.
+
+**The schema is not attached as NestJS 12 metadata.** With a global
+`StandardSchemaValidationPipe`, the value would pass through the schema twice, and
+a schema that converts its input can reject its own output.
+
+**The error matches NestJS's.** An invalid value throws a `BadRequestException`
+with the list of messages that `StandardSchemaValidationPipe` builds. The
+exception's `cause` holds the issues.
+
 ## Compatibility
 
 **NestJS 10 to 12.** The injection token, factory provider, and optional
@@ -130,7 +144,5 @@ the value at startup.
 
 ## Not built yet
 
-- `@Body`, `@Query`, and `@Param` counterparts that validate with a Standard Schema
-  and check the parameter's type.
 - Typed `ModuleRef.get` and testing overrides.
 - Event handlers checked against a map of events.

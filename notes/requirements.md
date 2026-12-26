@@ -43,6 +43,13 @@ take this shape.
   checked against a typed token.
 - `ConfigService.get` can be typed by dot path for a set of namespaces.
 
+## Request validation
+
+- The body, query, and route parameters, or one property of them, can be validated
+  with any Standard Schema library. The handler receives the schema's output.
+- The parameter's declared type must accept the schema's output.
+- An invalid value is answered with status 400 and a message for each issue.
+
 ## Compatibility
 
 - NestJS 10, 11, and 12, with `@nestjs/config` 3, 4, and 12.

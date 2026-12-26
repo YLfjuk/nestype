@@ -1,7 +1,7 @@
 # nestmore
 
 Helpers for NestJS. The first ones cover typed tokens, factory providers,
-constructor injection, and config.
+constructor injection, config, and request validation.
 
 nestmore checks NestJS dependency injection at compile time. Tokens carry the
 type of the value they provide, factory parameters follow their `inject` list,
@@ -251,6 +251,56 @@ before the config namespaces. If a variable has the same name as a namespace,
 `get("db")` returns the variable, a string. Windows ignores case in variable
 names, so `DB` also matches `db`. Paths inside a namespace, such as `"db.port"`,
 are not affected. Give the namespace a name that no variable uses.
+
+## Request validation
+
+`nestmore/http` has counterparts of `@Body`, `@Query`, and `@Param` that take a
+Standard Schema. They validate the value, pass the schema's output to the
+handler, and check that the parameter's type accepts it:
+
+```ts
+import { z } from "zod";
+
+import { ValidBody, ValidParam, ValidQuery } from "nestmore/http";
+
+const UpdateUserSchema = z.object({ name: z.string(), age: z.number().optional() });
+type UpdateUser = z.infer<typeof UpdateUserSchema>;
+
+@Controller("users")
+export class UsersController {
+	@Patch(":id")
+	update(
+		@ValidParam("id", z.coerce.number()) id: number,
+		@ValidBody(UpdateUserSchema) user: UpdateUser,
+		@ValidQuery("notify", z.enum(["yes", "no"]).default("no")) notify: "yes" | "no",
+	) {}
+}
+```
+
+Pass only a schema to validate the whole body, query, or set of route parameters.
+Pass a property name first to validate one property. Query and route parameters
+arrive as strings, so use a schema that converts them, such as
+`z.coerce.number()`.
+
+An invalid value is answered with status 400 and a message for each issue:
+
+```json
+{
+	"statusCode": 400,
+	"error": "Bad Request",
+	"message": ["name: Invalid input: expected string, received undefined"]
+}
+```
+
+To answer in another form, catch `BadRequestException` in an exception filter.
+Its `cause` holds the schema's issues.
+
+The handler must be a public method. TypeScript cannot check the parameters of a
+private one, so the decorator reports a type error there.
+
+On NestJS 12, `@Body({ schema })` with `StandardSchemaValidationPipe` also
+validates with a schema. The nestmore decorators validate without that pipe, and
+do not pass the schema on to other pipes or tools.
 
 ## License
 

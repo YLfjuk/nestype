@@ -5,6 +5,7 @@
 		"module": "ESNext",
 		"moduleResolution": "bundler",
 		"types": ["node"],
+		"experimentalDecorators": true,
 		"strict": true,
 		"skipLibCheck": true,
 		"noEmit": true

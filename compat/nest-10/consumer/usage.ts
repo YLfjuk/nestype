@@ -1,6 +1,13 @@
 // The examples from the package README, typechecked the way a NestJS 10
 // application would. Keep them in sync.
-import { ConfigurableModuleBuilder, Inject, Injectable, Module } from "@nestjs/common";
+import {
+	ConfigurableModuleBuilder,
+	Controller,
+	Inject,
+	Injectable,
+	Module,
+	Patch,
+} from "@nestjs/common";
 import { ConfigModule, ConfigService, registerAs } from "@nestjs/config";
 import { z } from "zod";
 
@@ -8,6 +15,7 @@ import { factory, InjectToken, optional, provide, token } from "nestmore";
 import type { TokenValue } from "nestmore";
 import { validated } from "nestmore/config";
 import type { ConfigShape, TypedConfigService } from "nestmore/config";
+import { ValidBody, ValidParam, ValidQuery } from "nestmore/http";
 
 type Database = {
 	readonly url: string;
@@ -77,6 +85,23 @@ class CheckedRepository {
 	}
 }
 
+const UpdateUserSchema = z.object({ name: z.string(), age: z.number().optional() });
+type UpdateUser = z.infer<typeof UpdateUserSchema>;
+
+@Controller("users")
+class UsersController {
+	@Patch(":id")
+	update(
+		@ValidParam("id", z.coerce.number()) id: number,
+		@ValidBody(UpdateUserSchema) user: UpdateUser,
+		@ValidQuery("notify", z.enum(["yes", "no"]).default("no")) notify: "yes" | "no",
+		// @ts-expect-error The id is a number.
+		@ValidParam("id", z.coerce.number()) wrong: string,
+	) {
+		return { id, user, notify, wrong };
+	}
+}
+
 const { ConfigurableModuleClass } = new ConfigurableModuleBuilder<{
 	readonly driver: "postgres" | "sqlite";
 	readonly url: string;
@@ -98,6 +123,7 @@ class DbModule extends ConfigurableModuleClass {}
 			}),
 		),
 	],
+	controllers: [UsersController],
 	providers: [
 		UsersRepository,
 		DbHealth,

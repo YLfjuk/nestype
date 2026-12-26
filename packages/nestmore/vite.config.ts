@@ -12,6 +12,7 @@ const {
 const entry = {
 	index: "src/index.ts",
 	config: "src/config.ts",
+	http: "src/http.ts",
 };
 
 const subpaths = Object.keys(entry).filter((name) => name !== "index");

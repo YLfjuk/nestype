@@ -2,7 +2,7 @@ import "reflect-metadata";
 
 import { createRequire } from "node:module";
 
-import { ConfigurableModuleBuilder } from "@nestjs/common";
+import { ConfigurableModuleBuilder, Controller, Post } from "@nestjs/common";
 import type { ConfigurableModuleAsyncOptions, Provider } from "@nestjs/common";
 import { ConfigModule, ConfigService, registerAs } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
@@ -14,6 +14,8 @@ import * as nestmore from "nestmore";
 defineCompatSuite({
 	vitest: { describe, expect, it },
 	NestFactory,
+	Controller,
+	Post,
 	ConfigurableModuleBuilder,
 	ConfigModule,
 	ConfigService,

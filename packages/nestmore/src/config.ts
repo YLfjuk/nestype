@@ -1,5 +1,6 @@
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
+import { formatIssue } from "./issue.ts";
 import type { ConfigNamespace, TokenValue, ValueBrand } from "./token.ts";
 
 export class ConfigValidationError extends Error {
@@ -7,20 +8,10 @@ export class ConfigValidationError extends Error {
 	readonly issues: ReadonlyArray<StandardSchemaV1.Issue>;
 
 	constructor(issues: ReadonlyArray<StandardSchemaV1.Issue>) {
-		super(`Invalid config:\n${issues.map(formatIssue).join("\n")}`);
+		super(`Invalid config:\n${issues.map((issue) => `- ${formatIssue(issue)}`).join("\n")}`);
 		this.issues = issues;
 	}
 }
-
-const formatIssue = ({ message, path }: StandardSchemaV1.Issue) => {
-	const keys = path?.map((segment) =>
-		String(typeof segment === "object" ? segment.key : segment),
-	);
-
-	return keys === undefined || keys.length === 0
-		? `- ${message}`
-		: `- ${keys.join(".")}: ${message}`;
-};
 
 /**
  * `registerAs` adds `KEY` to the factory it receives and keeps the factory's
