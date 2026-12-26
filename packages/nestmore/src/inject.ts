@@ -1,7 +1,8 @@
 import { Inject } from "@nestjs/common";
 
 import type { CheckParameter } from "./parameter.ts";
-import { type RequiredDependency, toInjectionToken, type TokenValue } from "./token.ts";
+import { toInjectionToken } from "./token.ts";
+import type { RequiredDependency, TokenValue } from "./token.ts";
 
 type Constructor = abstract new (...args: never) => unknown;
 

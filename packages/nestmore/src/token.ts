@@ -1,16 +1,11 @@
 import type { InjectionToken, OptionalFactoryDependency } from "@nestjs/common";
 
-/** Marks a type as carrying the value type `T`. */
+/** Exists only at the type level. No runtime value has this property. */
 export type ValueBrand<T> = { readonly "~nestmore.value": T };
 
 /**
- * An injection token that carries the type of the value it provides.
- *
- * At runtime a token is its key: the same string, symbol, or class. The value
- * type exists only at the type level.
- *
- * @typeParam T - The type of the value the token provides.
- * @typeParam K - The key NestJS sees.
+ * An injection token that carries the type of the value it provides. At runtime
+ * it is the key `K` itself: the same string, symbol, or class.
  */
 export type Token<T, K extends InjectionToken = InjectionToken> = K & ValueBrand<T>;
 
@@ -20,22 +15,18 @@ export type Token<T, K extends InjectionToken = InjectionToken> = K & ValueBrand
  * Only the parts nestmore reads are declared, so any `@nestjs/config` version
  * that NestJS 10, 11, or 12 supports fits.
  */
-export interface ConfigNamespace<T = unknown> {
+export type ConfigNamespace<T = unknown> = {
 	(): T | Promise<T>;
 	readonly KEY: string | symbol;
 	readonly asProvider: () => unknown;
-}
+};
 
-/**
- * A dependency marked as optional with {@link optional}. NestJS injects
- * `undefined` when no provider is registered for it.
- */
+/** Built by {@link optional}. */
 export type Optional<D extends RequiredDependency> = OptionalFactoryDependency & {
 	readonly optional: true;
 	readonly "~nestmore.optional": D;
 };
 
-/** A dependency that must be provided. */
 export type RequiredDependency = InjectionToken | ConfigNamespace;
 
 /** An entry of a factory provider's `inject` list. */
@@ -61,7 +52,6 @@ export type TokenValue<D> =
 					? TokenValue<R> | undefined
 					: unknown;
 
-/** The value types of an `inject` list, in order. */
 export type TokenValues<I extends ReadonlyArray<unknown>> = {
 	-readonly [N in keyof I]: TokenValue<I[N]>;
 };
@@ -85,12 +75,11 @@ export const token =
 		key as Token<T, K>;
 
 /**
- * Marks a dependency as optional. NestJS injects `undefined` when no provider
- * is registered for it.
+ * NestJS injects `undefined` when no provider is registered for the dependency.
  */
 export const optional = <const D extends RequiredDependency>(dependency: D): Optional<D> =>
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The brand exists only at the type level.
-	({ token: toInjectionToken(dependency), optional: true }) as unknown as Optional<D>;
+	({ token: toInjectionToken(dependency), optional: true }) as Optional<D>;
 
 const isConfigNamespace = (dependency: unknown): dependency is ConfigNamespace =>
 	typeof dependency === "function" &&
@@ -102,7 +91,7 @@ const isConfigNamespace = (dependency: unknown): dependency is ConfigNamespace =
 export const toInjectionToken = (dependency: RequiredDependency): InjectionToken =>
 	isConfigNamespace(dependency) ? dependency.KEY : dependency;
 
-/** @internal Converts an `inject` entry to the form NestJS resolves. */
+/** @internal */
 export const toFactoryDependency = (
 	dependency: Dependency,
 ): InjectionToken | OptionalFactoryDependency =>

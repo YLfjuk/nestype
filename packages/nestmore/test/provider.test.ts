@@ -1,3 +1,4 @@
+import { attest } from "@ark/attest";
 import type {
 	ClassProvider,
 	ExistingProvider,
@@ -11,9 +12,9 @@ import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 
 import { factory, optional, provide, token } from "nestmore";
 
-interface Database {
+type Database = {
 	readonly url: string;
-}
+};
 
 class Logger {
 	readonly name: string = "logger";
@@ -139,11 +140,53 @@ describe("provide", () => {
 	});
 });
 
+describe("type cost", () => {
+	it("provides a value", () => {
+		attest.instantiations([287, "instantiations"]);
+
+		return provide(DB_URL, { useValue: "" });
+	});
+
+	it("provides a class", () => {
+		attest.instantiations([212, "instantiations"]);
+
+		return provide(Logger, { useClass: Logger });
+	});
+
+	it("provides an existing token", () => {
+		attest.instantiations([196, "instantiations"]);
+
+		return provide(PRIMARY_DB, { useExisting: DB });
+	});
+
+	it("provides a factory's result", () => {
+		attest.instantiations([684, "instantiations"]);
+
+		return provide(DB, {
+			inject: [DB_URL, Logger, dbConfig, optional(Metrics)],
+			useFactory: (url, logger, config, metrics) => ({
+				url: [url, logger.name, config.url, metrics?.count].join(""),
+			}),
+		});
+	});
+
+	it("builds async options", () => {
+		attest.instantiations([409, "instantiations"]);
+
+		return factory({
+			inject: [DB_URL, Logger, dbConfig, optional(Metrics)],
+			useFactory: (url, logger, config, metrics) => ({
+				url: [url, logger.name, config.url, metrics?.count].join(""),
+			}),
+		});
+	});
+});
+
 describe("factory", () => {
-	interface Options {
+	type Options = {
 		readonly type: "postgres" | "sqlite";
 		readonly url: string;
-	}
+	};
 
 	@Module({})
 	class DbModule {}

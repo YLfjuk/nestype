@@ -25,12 +25,12 @@ pnpm install
 ### Agent skills
 
 Project agent skills come from [skills.sh](https://skills.sh). Restore them with
-`npx skills experimental_install`, and update them with `npx skills update -p`.
+`npx skills install`, and update them with `npx skills update -p`.
 
 ## Checks
 
 Run `pnpm run check` before you push. It runs the format check and build, then
-lint, typecheck, test, and type benches. The compat packages read the built package, so lint
+lint, typecheck, and test. The compat packages read the built package, so lint
 and typecheck need the build first. `pnpm run format` rewrites files to fix
 formatting. The `scripts` field of the root [package.json](package.json) lists
 the individual checks.
@@ -45,9 +45,14 @@ tests. After you change `src/http.ts` or `src/issue.ts`, run `pnpm run test:gaps
 oracle does not notice. It exits successfully even when it lists some, so read the
 report.
 
-`pnpm run bench:types` fails when a helper's types cost the TypeScript compiler more
-work than recorded. If the increase is intended, record it with
-`pnpm run bench:types -u` in `packages/nestmore`.
+The `type cost` tests in `packages/nestmore/test` fail when a helper costs the
+TypeScript compiler more work than `attest.instantiations` records. Run these in
+`packages/nestmore`:
+
+- `pnpm run test -u --no-file-parallelism` records new counts, after an intended
+  change or a TypeScript update. Run it twice for a new test: the first run counts the
+  call before it has its arguments.
+- `ATTEST_skipTypes=true pnpm run test` skips the counting, for a faster run.
 
 CI runs the same scripts on Ubuntu and Windows, and builds and tests on the
 minimum and newest supported Node.js lines.

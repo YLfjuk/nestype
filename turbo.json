@@ -15,11 +15,6 @@
 			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"],
 			"outputs": [],
 			"dependsOn": ["^build"]
-		},
-		"bench:types": {
-			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"],
-			"outputs": [],
-			"dependsOn": ["^build"]
 		}
 	}
 }

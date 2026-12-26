@@ -48,10 +48,10 @@ unchecked version.
 ## Runtime boundary
 
 **NestJS is a peer dependency.** `InjectToken` and the request decorators call
-NestJS's own decorators from the consumer's copy of `@nestjs/common`. The other helpers build plain objects that NestJS
-already understands. The consumer's own copy of NestJS does all resolution, so
-nestmore works across NestJS majors and module formats without loading a second
-copy.
+NestJS's own decorators from the consumer's copy of `@nestjs/common`. The other
+helpers build plain objects that NestJS already understands. The consumer's own
+copy of NestJS does all resolution, so nestmore works across NestJS majors and
+module formats without loading a second copy.
 
 **One entry point per area.** The root entry point holds the token and provider
 helpers. Other areas get their own subpath, such as `nestmore/config`, so an
@@ -114,10 +114,10 @@ the `error` field that only NestJS 10 and 11 leave out.
 
 ## Performance
 
-**Type cost is tested.** `packages/nestmore/bench/types.ts` records how many type
-instantiations each helper costs a consumer. The count is the same on every
-machine, so CI fails when one grows by more than 5%. The config bench has 390
-paths, to catch a cost that grows with the size of the config.
+**Type cost is tested.** The tests record how many type instantiations each helper
+costs a consumer. The count is the same on every machine, so a test fails when one
+grows by more than 5%. The config test has 390 paths, to catch a cost that grows with
+the size of the config.
 
 **A default value does not resolve every path.** TypeScript reads the type of
 `defaultValue` before it knows the path, and would compute the value type of every

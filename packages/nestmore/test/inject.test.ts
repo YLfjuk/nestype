@@ -1,11 +1,12 @@
+import { attest } from "@ark/attest";
 import { Inject, Injectable, Optional } from "@nestjs/common";
 import { describe, expect, it } from "vite-plus/test";
 
 import { InjectToken, token } from "nestmore";
 
-interface Database {
+type Database = {
 	readonly url: string;
-}
+};
 
 class Logger {
 	readonly name: string = "logger";
@@ -66,5 +67,25 @@ describe("InjectToken", () => {
 		}
 
 		expect(Mismatched).toHaveLength(6);
+	});
+});
+
+describe("type cost", () => {
+	it("checks constructor parameters", () => {
+		attest.instantiations([280, "instantiations"]);
+
+		class Repository {
+			readonly dependencies: ReadonlyArray<unknown>;
+
+			constructor(
+				@InjectToken(DB) db: Database,
+				@InjectToken(PORT) port: number,
+				@InjectToken(Logger) logger: Logger,
+			) {
+				this.dependencies = [db, port, logger];
+			}
+		}
+
+		return Repository;
 	});
 });

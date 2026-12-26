@@ -3,7 +3,6 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
 import { formatIssue } from "./issue.ts";
 import type { ConfigNamespace, TokenValue, ValueBrand } from "./token.ts";
 
-/** Thrown when a config namespace does not match its schema. */
 export class ConfigValidationError extends Error {
 	override readonly name = "ConfigValidationError";
 	readonly issues: ReadonlyArray<StandardSchemaV1.Issue>;
@@ -15,15 +14,13 @@ export class ConfigValidationError extends Error {
 }
 
 /**
- * A config factory created by {@link validated}.
- *
  * `registerAs` adds `KEY` to the factory it receives and keeps the factory's
  * type, so the key of the namespace carries the type of its value.
  */
-export interface ValidatedFactory<T> {
+export type ValidatedFactory<T> = {
 	(): Promise<T>;
 	readonly KEY?: ValueBrand<T>;
-}
+};
 
 /**
  * Creates a config factory that validates the loaded values with a
@@ -37,7 +34,7 @@ export interface ValidatedFactory<T> {
  * ```ts
  * export const dbConfig = registerAs(
  *   "db",
- *   validated(schema, () => ({ host: process.env.DB_HOST!, port: process.env.DB_PORT })),
+ *   validated(DbConfigSchema, () => ({ host: process.env.DB_HOST!, port: process.env.DB_PORT })),
  * );
  * ```
  */
@@ -54,7 +51,7 @@ export const validated =
 	};
 
 /**
- * The config object of a set of namespaces, keyed by namespace.
+ * The config object that `ConfigService` holds for a set of namespaces.
  *
  * @example
  * ```ts
@@ -132,7 +129,7 @@ type DefinedPathValue<S, P extends string> = [P] extends [infer Q extends string
  * );
  * ```
  */
-export interface TypedConfigService<S> {
+export type TypedConfigService<S> = {
 	get<P extends ConfigPath<S>>(
 		path: P,
 		defaultValue: DefinedPathValue<S, P>,
@@ -140,4 +137,4 @@ export interface TypedConfigService<S> {
 	// Last, because ReturnType reads the last overload.
 	get<P extends ConfigPath<S>>(path: P): ConfigPathValue<S, P>;
 	getOrThrow<P extends ConfigPath<S>>(path: P): NonNullable<ConfigPathValue<S, P>>;
-}
+};

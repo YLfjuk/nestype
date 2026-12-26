@@ -17,9 +17,9 @@ import { validated } from "nestmore/config";
 import type { ConfigShape, TypedConfigService } from "nestmore/config";
 import { ValidBody, ValidParam, ValidQuery } from "nestmore/http";
 
-interface Database {
+type Database = {
 	readonly url: string;
-}
+};
 
 class Logger {
 	readonly name: string = "logger";
@@ -50,10 +50,10 @@ const DB_CONFIG = dbConfig.KEY;
 
 type DbConfig = TokenValue<typeof dbConfig>;
 
-interface DbOptions {
+type DbOptions = {
 	readonly host: string;
 	readonly port: number;
-}
+};
 
 const DB_OPTIONS = token<DbOptions>()("DB_OPTIONS");
 
@@ -85,15 +85,15 @@ class CheckedRepository {
 	}
 }
 
-const updateUser = z.object({ name: z.string(), age: z.number().optional() });
-type UpdateUser = z.infer<typeof updateUser>;
+const UpdateUserSchema = z.object({ name: z.string(), age: z.number().optional() });
+type UpdateUser = z.infer<typeof UpdateUserSchema>;
 
 @Controller("users")
 class UsersController {
 	@Patch(":id")
 	update(
 		@ValidParam("id", z.coerce.number()) id: number,
-		@ValidBody(updateUser) user: UpdateUser,
+		@ValidBody(UpdateUserSchema) user: UpdateUser,
 		@ValidQuery("notify", z.enum(["yes", "no"]).default("no")) notify: "yes" | "no",
 		// @ts-expect-error The id is a number.
 		@ValidParam("id", z.coerce.number()) wrong: string,

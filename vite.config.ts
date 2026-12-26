@@ -72,7 +72,21 @@ export default defineConfig({
 			"import/no-unassigned-import": ["error", { allow: ["reflect-metadata"] }],
 			// NestJS modules are often empty classes with a decorator.
 			"typescript/no-extraneous-class": ["error", { allowWithDecorator: true }],
+			"import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+			"import/no-default-export": "error",
+			"vitest/expect-expect": [
+				"error",
+				{ assertFunctionNames: ["expect", "expectTypeOf", "attest.instantiations"] },
+			],
+			"typescript/consistent-type-definitions": ["error", "type"],
+			"typescript/consistent-type-imports": ["error", { fixStyle: "separate-type-imports" }],
 		},
+		overrides: [
+			{
+				files: ["**/vite.config.ts"],
+				rules: { "import/no-default-export": "off" },
+			},
+		],
 		options: {
 			typeAware: true,
 			typeCheck: true,

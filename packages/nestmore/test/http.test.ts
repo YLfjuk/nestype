@@ -1,18 +1,20 @@
 import "reflect-metadata";
 
-import { BadRequestException, type PipeTransform } from "@nestjs/common";
+import { attest } from "@ark/attest";
+import { BadRequestException } from "@nestjs/common";
+import type { PipeTransform } from "@nestjs/common";
 import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { ValidBody, ValidParam, ValidQuery } from "nestmore/http";
 
-const userSchema = z.object({ name: z.string(), age: z.coerce.number() });
-type User = z.output<typeof userSchema>;
+const UserSchema = z.object({ name: z.string(), age: z.coerce.number() });
+type User = z.output<typeof UserSchema>;
 
-interface RouteArgument {
+type RouteArgument = {
 	readonly data: string | undefined;
 	readonly pipes: ReadonlyArray<PipeTransform<unknown, Promise<unknown>>>;
-}
+};
 
 /** Reads the arguments NestJS records for a route handler, by parameter index. */
 const routeArguments = (controller: object, handler: string) => {
@@ -30,7 +32,7 @@ const transform = async (argument: RouteArgument | undefined, value: unknown) =>
 class UsersController {
 	update(
 		@ValidParam("id", z.coerce.number()) id: number,
-		@ValidBody(userSchema) user: User,
+		@ValidBody(UserSchema) user: User,
 		@ValidQuery("notify", z.stringbool().optional()) notify?: boolean,
 	) {
 		return { id, user, notify };
@@ -38,7 +40,7 @@ class UsersController {
 
 	mismatched(
 		// @ts-expect-error The schema's age is a number.
-		@ValidBody(userSchema) user: { readonly name: string; readonly age: string },
+		@ValidBody(UserSchema) user: { readonly name: string; readonly age: string },
 		// @ts-expect-error The parameter does not accept undefined.
 		@ValidQuery("page", z.coerce.number().optional()) page: number,
 		// @ts-expect-error A number is not a string.
@@ -70,5 +72,22 @@ describe("validated route parameters", () => {
 			message: [expect.stringMatching(/^name: /), expect.stringMatching(/^age: /)],
 		});
 		expect(error.cause).toHaveLength(2);
+	});
+});
+
+describe("type cost", () => {
+	it("checks handler parameters", () => {
+		attest.instantiations([262, "instantiations"]);
+
+		class Controller {
+			update(
+				@ValidParam("id", UserSchema.shape.name) id: string,
+				@ValidBody(UserSchema) user: User,
+			) {
+				return { id, user };
+			}
+		}
+
+		return Controller;
 	});
 });
