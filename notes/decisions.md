@@ -34,6 +34,22 @@ and checks the result against it. In `forRootAsync` the module owns the token an
 checks the result, so `factory` takes no token and returns options that are not a
 provider.
 
+**`buildModule` types a module at its source.** The module's author passes the
+`ConfigurableModuleBuilder` to `buildModule`, and every caller of `forRootAsync` gets
+typed parameters. The types cannot be added to NestJS itself: TypeScript does not let
+an augmentation change the type of an existing property, and an added `build` overload
+would reject working code in the whole program. Modules from other packages declare
+their own option types, so `factory` covers those.
+
+**`buildModule` converts the `inject` list.** It overrides the async method to replace
+config namespaces with their keys, so they work there as they do in `provide`. It
+reads the method's name from the builder's protected `staticMethodKey`, which is the
+same in NestJS 10, 11, and 12.
+
+**Lists without a known order are not checked.** The result of `factory` and NestJS's
+`ASYNC_OPTIONS_TYPE` have an `inject` array instead of a tuple, so `buildModule`
+accepts any factory parameters for them.
+
 ## Constructor injection
 
 **`InjectToken` checks the parameter's type.** TypeScript passes the class and the
@@ -158,6 +174,10 @@ README examples with the compiler options of the NestJS 10 template.
 
 **Injected properties are not checked.** `InjectToken` covers constructor
 parameters only. A decorator cannot see the type of a private property.
+
+**Overriding a `buildModule` async method needs TypeScript 5.4.** Older versions
+report that NestJS's `ASYNC_OPTIONS_TYPE` does not fit the generic method. Calling the
+method works from TypeScript 5.0.
 
 **Environment variables need an assertion in `load`.** The function passed to
 `validated` returns the schema's input type, and `process.env` values may be

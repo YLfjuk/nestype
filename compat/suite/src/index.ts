@@ -29,6 +29,10 @@ type HttpApplication = {
 
 type ModuleImport = NonNullable<nestmore.AsyncFactoryOptions<unknown, []>["imports"]>[number];
 
+type ModuleBuilder = Parameters<
+	typeof nestmore.buildModule<{ readonly url: string }, "register", "create", object>
+>[0];
+
 type ConfigFactory = () => Promise<Record<string, unknown>>;
 
 // Methods, so each NestJS version's wider signatures fit.
@@ -139,8 +143,9 @@ export const defineCompatSuite = (modules: CompatModules) => {
 	const { NestFactory, ConfigModule, ConfigService } = modules;
 	// TypeScript cannot compare generic functions across copies of nestmore. Each
 	// compat package checks the types of its own copy.
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	const { factory, InjectToken, optional, provide, token } = modules.nestmore as typeof nestmore;
+	const { buildModule, factory, InjectToken, optional, provide, token } =
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+		modules.nestmore as typeof nestmore;
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
 	const { ConfigValidationError, validated } = modules.nestmoreConfig as typeof nestmoreConfig;
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
@@ -248,6 +253,39 @@ export const defineCompatSuite = (modules: CompatModules) => {
 							},
 						}),
 					),
+				],
+			});
+
+			expect(context.get(MODULE_OPTIONS_TOKEN, { strict: false })).toEqual({
+				url: "localhost:5432",
+			});
+			await context.close();
+		});
+	});
+
+	describe("buildModule", () => {
+		it("configures a module without factory", async () => {
+			const dbConfig = loadDbConfig("5432");
+			const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN } = buildModule(
+				// The builder's type differs between NestJS versions.
+				// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+				new modules.ConfigurableModuleBuilder() as unknown as ModuleBuilder,
+			);
+			class DbModule extends ConfigurableModuleClass {}
+
+			const context = await createContext({
+				imports: [
+					DbModule.registerAsync({
+						// The module type differs between NestJS versions.
+						// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+						imports: [ConfigModule.forFeature(dbConfig) as ModuleImport],
+						inject: [dbConfig, optional(MISSING)],
+						useFactory: ({ host, port }, missing) => {
+							expect(missing).toBeUndefined();
+
+							return { url: `${host}:${port}` };
+						},
+					}),
 				],
 			});
 

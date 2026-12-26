@@ -93,6 +93,6 @@ export const toInjectionToken = (dependency: RequiredDependency): InjectionToken
 
 /** @internal */
 export const toFactoryDependency = (
-	dependency: Dependency,
+	dependency: Dependency | OptionalFactoryDependency,
 ): InjectionToken | OptionalFactoryDependency =>
 	typeof dependency === "object" ? dependency : toInjectionToken(dependency);

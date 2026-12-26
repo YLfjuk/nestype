@@ -124,6 +124,46 @@ Use `provide` for a provider with a token of your own, and `factory` when the
 module you configure owns the token. To set another option of the method, spread
 the result: `{ isGlobal: true, ...factory({ ... }) }`.
 
+### Your own modules
+
+If you write the module with NestJS's `ConfigurableModuleBuilder`, pass the builder
+to `buildModule` where you would call `build()`. The module's async method is then
+typed by itself, without `factory`:
+
+```ts
+import { ConfigurableModuleBuilder, Module } from "@nestjs/common";
+
+import { buildModule, provide } from "nestmore";
+
+const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN } = buildModule(
+	new ConfigurableModuleBuilder<DbModuleOptions>().setClassMethodName("forRoot"),
+);
+
+@Module({
+	providers: [
+		provide(DB, {
+			inject: [MODULE_OPTIONS_TOKEN],
+			useFactory: (options) => connect(options.url), // DbModuleOptions
+		}),
+	],
+	exports: [DB],
+})
+export class DbModule extends ConfigurableModuleClass {}
+
+DbModule.forRootAsync({
+	imports: [ConfigModule.forFeature(dbConfig)],
+	inject: [dbConfig],
+	useFactory: ({ host, port }) => ({ driver: "postgres", url: `${host}:${port}` }),
+});
+```
+
+The options token carries the type of the options, so it works with `provide` and
+`InjectToken`. A plain string or symbol in `inject` provides `unknown`, as it does in
+`provide`.
+
+To override the async method in the module class, type its parameter as
+`typeof ASYNC_OPTIONS_TYPE`, as in NestJS. This needs TypeScript 5.4 or later.
+
 ## Config
 
 `nestmore/config` validates config namespaces with any
