@@ -26,11 +26,6 @@ overrides:
     vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001
     vitest@*: 5.1.2
 
-# Copy the built package into each compat package, so its peer dependencies resolve
-# to that package's NestJS version.
-syncInjectedDepsAfterScripts:
-    - build
-
 # Vite+ replaces vite with @voidzero-dev/vite-plus-core, whose version does not
 # match the vite peer range declared by vitest and @vitest/mocker.
 peerDependencyRules:

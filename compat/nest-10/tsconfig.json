@@ -4,6 +4,8 @@
 		"lib": ["ES2022"],
 		"module": "ESNext",
 		"moduleResolution": "bundler",
+		// The types' counterpart of `dedupe` in vite.config.ts.
+		"paths": { "@nestjs/common": ["./node_modules/@nestjs/common"] },
 		"types": ["node"],
 		"experimentalDecorators": true,
 		"strict": true,
