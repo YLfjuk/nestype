@@ -9,6 +9,13 @@ const {
 	},
 } = baseTsConfig;
 
+const entry = {
+	index: "src/index.ts",
+	config: "src/config.ts",
+};
+
+const subpaths = Object.keys(entry).filter((name) => name !== "index");
+
 export default defineConfig({
 	resolve: {
 		conditions: [...customConditions, ...defaultClientConditions],
@@ -21,9 +28,7 @@ export default defineConfig({
 		},
 	},
 	pack: {
-		entry: {
-			index: "src/index.ts",
-		},
+		entry,
 		// NestJS 10 and 11 applications are CommonJS; NestJS 12 is ESM-only.
 		format: ["esm", "cjs"],
 		platform: "neutral",
@@ -31,6 +36,18 @@ export default defineConfig({
 		sourcemap: true,
 		exports: {
 			devExports,
+			// The NestJS 10 template's module resolution ignores `exports`, so it finds the
+			// types of a subpath through `typesVersions`. The bundler writes `pkg` back to
+			// package.json after this callback.
+			customExports: (exports, { pkg }) => {
+				pkg.typesVersions = {
+					"*": Object.fromEntries(
+						subpaths.map((name) => [name, [`./dist/${name}.d.cts`]]),
+					),
+				};
+
+				return exports;
+			},
 		},
 		publint: {
 			strict: true,

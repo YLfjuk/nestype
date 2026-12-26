@@ -32,12 +32,15 @@ take this shape.
   schema's output type.
 - A config namespace can be listed in a factory's `inject` list and provides
   its validated value.
+- A namespace's type can be read from the namespace, and a namespace can be
+  checked against a typed token.
 - `ConfigService.get` can be typed by dot path for a set of namespaces.
 
 ## Compatibility
 
 - NestJS 10, 11, and 12, with `@nestjs/config` 3, 4, and 12.
 - Node.js 22 or later.
+- TypeScript 5.0 or later.
 - ESM and CommonJS consumers.
 - Code written without nestmore keeps working unchanged next to code that uses
   it.

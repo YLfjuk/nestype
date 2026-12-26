@@ -29,11 +29,23 @@
 	"main": "./dist/index.cjs",
 	"module": "./dist/index.js",
 	"types": "./dist/index.d.cts",
+	"typesVersions": {
+		"*": {
+			"config": [
+				"./dist/config.d.cts"
+			]
+		}
+	},
 	"exports": {
 		".": {
 			"@nestmore/dev.src": "./src/index.ts",
 			"import": "./dist/index.js",
 			"require": "./dist/index.cjs"
+		},
+		"./config": {
+			"@nestmore/dev.src": "./src/config.ts",
+			"import": "./dist/config.js",
+			"require": "./dist/config.cjs"
 		},
 		"./package.json": "./package.json"
 	},
@@ -42,6 +54,10 @@
 			".": {
 				"import": "./dist/index.js",
 				"require": "./dist/index.cjs"
+			},
+			"./config": {
+				"import": "./dist/config.js",
+				"require": "./dist/config.cjs"
 			},
 			"./package.json": "./package.json"
 		},
@@ -52,11 +68,21 @@
 		"typecheck": "tsc --noEmit",
 		"test": "vp test run"
 	},
+	"dependencies": {
+		"@standard-schema/spec": "1.1.0"
+	},
 	"devDependencies": {
 		"@arethetypeswrong/core": "catalog:",
+		"@nestjs/common": "catalog:",
 		"publint": "catalog:",
+		"reflect-metadata": "catalog:",
+		"rxjs": "catalog:",
 		"typescript": "catalog:",
-		"vite-plus": "catalog:"
+		"vite-plus": "catalog:",
+		"zod": "catalog:"
+	},
+	"peerDependencies": {
+		"@nestjs/common": "^10.0.0 || ^11.0.0 || ^12.0.0"
 	},
 	"engines": {
 		"node": ">=22"
