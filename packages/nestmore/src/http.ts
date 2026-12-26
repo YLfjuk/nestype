@@ -1,4 +1,5 @@
-import { BadRequestException, Body, Param, type PipeTransform, Query } from "@nestjs/common";
+import { BadRequestException, Body, Param, Query } from "@nestjs/common";
+import type { PipeTransform } from "@nestjs/common";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 
 import { formatIssue } from "./issue.ts";
@@ -60,7 +61,7 @@ const withSchema =
  * @example
  * ```ts
  * @Post()
- * create(@ValidBody(createUserSchema) user: CreateUser) {}
+ * create(@ValidBody(CreateUserSchema) user: CreateUser) {}
  * ```
  */
 export const ValidBody = withSchema(Body);

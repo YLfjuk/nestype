@@ -21,11 +21,11 @@ type ApplicationContext = {
 	close(): Promise<void>;
 };
 
-interface HttpApplication {
+type HttpApplication = {
 	listen(port: number): Promise<unknown>;
 	getUrl(): Promise<string>;
 	close(): Promise<void>;
-}
+};
 
 type ModuleImport = NonNullable<nestmore.AsyncFactoryOptions<unknown, []>["imports"]>[number];
 
@@ -121,7 +121,7 @@ const DbSchema: StandardSchemaV1<
 	},
 };
 
-const numberSchema: StandardSchemaV1<string, number> = {
+const NumberSchema: StandardSchemaV1<string, number> = {
 	"~standard": {
 		version: 1,
 		vendor: "compat",
@@ -263,12 +263,12 @@ export const defineCompatSuite = (modules: CompatModules) => {
 		class DatabasesController {
 			@modules.Post(":replicas")
 			create(
-				@ValidParam("replicas", numberSchema) replicas: number,
-				@ValidBody(dbSchema) {
+				@ValidParam("replicas", NumberSchema) replicas: number,
+				@ValidBody(DbSchema) {
 					host,
 					port,
 				}: { readonly host: string; readonly port: number },
-				@ValidQuery("timeout", numberSchema) timeout: number,
+				@ValidQuery("timeout", NumberSchema) timeout: number,
 			) {
 				return { host, port, replicas, timeout };
 			}

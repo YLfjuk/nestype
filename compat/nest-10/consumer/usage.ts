@@ -85,15 +85,15 @@ class CheckedRepository {
 	}
 }
 
-const updateUser = z.object({ name: z.string(), age: z.number().optional() });
-type UpdateUser = z.infer<typeof updateUser>;
+const UpdateUserSchema = z.object({ name: z.string(), age: z.number().optional() });
+type UpdateUser = z.infer<typeof UpdateUserSchema>;
 
 @Controller("users")
 class UsersController {
 	@Patch(":id")
 	update(
 		@ValidParam("id", z.coerce.number()) id: number,
-		@ValidBody(updateUser) user: UpdateUser,
+		@ValidBody(UpdateUserSchema) user: UpdateUser,
 		@ValidQuery("notify", z.enum(["yes", "no"]).default("no")) notify: "yes" | "no",
 		// @ts-expect-error The id is a number.
 		@ValidParam("id", z.coerce.number()) wrong: string,

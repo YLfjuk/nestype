@@ -48,10 +48,10 @@ unchecked version.
 ## Runtime boundary
 
 **NestJS is a peer dependency.** `InjectToken` and the request decorators call
-NestJS's own decorators from the consumer's copy of `@nestjs/common`. The other helpers build plain objects that NestJS
-already understands. The consumer's own copy of NestJS does all resolution, so
-nestmore works across NestJS majors and module formats without loading a second
-copy.
+NestJS's own decorators from the consumer's copy of `@nestjs/common`. The other
+helpers build plain objects that NestJS already understands. The consumer's own
+copy of NestJS does all resolution, so nestmore works across NestJS majors and
+module formats without loading a second copy.
 
 **One entry point per area.** The root entry point holds the token and provider
 helpers. Other areas get their own subpath, such as `nestmore/config`, so an

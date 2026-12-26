@@ -263,15 +263,15 @@ import { z } from "zod";
 
 import { ValidBody, ValidParam, ValidQuery } from "nestmore/http";
 
-const updateUser = z.object({ name: z.string(), age: z.number().optional() });
-type UpdateUser = z.infer<typeof updateUser>;
+const UpdateUserSchema = z.object({ name: z.string(), age: z.number().optional() });
+type UpdateUser = z.infer<typeof UpdateUserSchema>;
 
 @Controller("users")
 export class UsersController {
 	@Patch(":id")
 	update(
 		@ValidParam("id", z.coerce.number()) id: number,
-		@ValidBody(updateUser) user: UpdateUser,
+		@ValidBody(UpdateUserSchema) user: UpdateUser,
 		@ValidQuery("notify", z.enum(["yes", "no"]).default("no")) notify: "yes" | "no",
 	) {}
 }
