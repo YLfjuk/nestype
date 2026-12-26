@@ -235,16 +235,13 @@ importers:
         version: link:../suite
       nestmore:
         specifier: workspace:*
-        version: file:packages/nestmore(@nestjs/common@10.4.22(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))
+        version: link:../../packages/nestmore
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
-    dependenciesMeta:
-      nestmore:
-        injected: true
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -275,16 +272,13 @@ importers:
         version: link:../suite
       nestmore:
         specifier: workspace:*
-        version: file:packages/nestmore(@nestjs/common@11.2.14(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))
+        version: link:../../packages/nestmore
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
-    dependenciesMeta:
-      nestmore:
-        injected: true
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -319,9 +313,6 @@ importers:
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
-    dependenciesMeta:
-      nestmore:
-        injected: true
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -1627,12 +1618,6 @@ packages:
     cpu: [x64, arm64]
     os: [win32]
 
-  nestmore@file:packages/nestmore:
-    resolution: {directory: packages/nestmore, type: directory}
-    engines: {node: '>=22'}
-    peerDependencies:
-      '@nestjs/common': ^10.0.0 || ^11.0.0 || ^12.0.0
-
   node-fetch@2.7.0:
     resolution: {integrity: sha512-c4FRfUm/dbcWZ7U+1Wq0AwCyFL+3nt2bEw05wfxSz+DWpWsitgmSgYmy2dQdWyKC1694ELPqMs/YzUSNozLt8A==}
     engines: {node: 4.x || >=6.0.0}
@@ -2922,16 +2907,6 @@ snapshots:
 
   napi-windows-process-start-time@0.1.0:
     optional: true
-
-  nestmore@file:packages/nestmore(@nestjs/common@10.4.22(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)):
-    dependencies:
-      '@nestjs/common': 10.4.22(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@standard-schema/spec': 1.1.0
-
-  nestmore@file:packages/nestmore(@nestjs/common@11.2.14(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)):
-    dependencies:
-      '@nestjs/common': 11.2.14(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0)
-      '@standard-schema/spec': 1.1.0
 
   node-fetch@2.7.0:
     dependencies:
