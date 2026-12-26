@@ -10,16 +10,16 @@ import type * as nestmoreHttp from "nestmore/http";
 
 type Key = string | symbol | (abstract new (...args: never) => unknown);
 
-interface RootModule {
+type RootModule = {
 	readonly module: new () => unknown;
 	readonly imports?: Array<object>;
 	readonly providers?: Array<object>;
-}
+};
 
-interface ApplicationContext {
+type ApplicationContext = {
 	get(token: Key, options?: { readonly strict: boolean }): unknown;
 	close(): Promise<void>;
-}
+};
 
 interface HttpApplication {
 	listen(port: number): Promise<unknown>;
@@ -32,7 +32,7 @@ type ModuleImport = NonNullable<nestmore.AsyncFactoryOptions<unknown, []>["impor
 type ConfigFactory = () => Promise<Record<string, unknown>>;
 
 // Methods, so each NestJS version's wider signatures fit.
-export interface CompatModules {
+type CompatModules = {
 	readonly nestmore: object;
 	readonly nestmoreConfig: object;
 	readonly nestmoreHttp: object;
@@ -70,12 +70,12 @@ export interface CompatModules {
 	): nestmore.ConfigNamespace<T> & (() => Promise<T>);
 	/** Loads a package through its CommonJS entry point. */
 	requireCommonJs(id: string): Record<string, unknown>;
-}
+};
 
-interface Database {
+type Database = {
 	readonly url: string;
 	readonly replicas: number | undefined;
-}
+};
 
 class Logger {
 	readonly name: string = "logger";
@@ -103,7 +103,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 	typeof value === "object" && value !== null;
 
 // A minimal Standard Schema that turns a port string into a number.
-const dbSchema: StandardSchemaV1<
+const DbSchema: StandardSchemaV1<
 	{ readonly host: string; readonly port: string },
 	{ readonly host: string; readonly port: number; readonly replicas?: number }
 > = {
@@ -166,7 +166,7 @@ export const defineCompatSuite = (modules: CompatModules) => {
 	const loadDbConfig = (port: string) =>
 		modules.registerAs(
 			"db",
-			validated(dbSchema, () => ({ host: "localhost", port })),
+			validated(DbSchema, () => ({ host: "localhost", port })),
 		);
 
 	describe("providers", () => {

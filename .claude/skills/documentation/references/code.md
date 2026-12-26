@@ -6,21 +6,20 @@ Use this reference for doc comments, regular implementation comments, configurat
 
 Choose by what the comment describes, not whether the symbol is exported:
 
-* A doc comment describes a symbol's purpose, behavior, or contract for code that uses it.
+* A doc comment describes a symbol's non-obvious behavior, guarantees, or contract for code that uses it.
 * A regular comment explains the reason or constraint behind a particular line or block.
 
-Internal functions, types, and constants may have doc comments under the same rules as public symbols. Their consumers are the code elsewhere in the repository that uses them.
+Apply the no-comment default from [SKILL.md](../SKILL.md): self-explanatory symbols need no explanatory doc comment, exported or not; retain only required metadata tags (such as `@since` when the project uses them). Regular comments must likewise add information beyond the code.
 
-A symbol whose name and type already communicate its purpose and behavior needs no explanatory doc comment, exported or not. Required metadata tags, such as `@since` for a new public API, still apply. Regular comments should also add information beyond the code. For example, this adds nothing:
-
-```ts
-// Get the user by ID
-const user = getUserById(id);
-```
+Internal symbols *may* carry doc comments only for a non-obvious contract callers elsewhere in the repository would otherwise miss.
 
 ## Document symbols
 
-Describe the behavior, guarantees, and constraints that code using the symbol can rely on. Include errors, side effects, or usage requirements where the signature leaves them unclear. Explain implementation details only when they affect that contract. Do not mechanically fill out every possible field.
+Describe the caller-visible contract—behavior, guarantees, defaults, preconditions, errors, side effects, and usage constraints—where the signature leaves them unclear. Do not narrate the function body or restate parameter, union, or return types in prose, and do not mechanically fill out every field.
+
+Start directly with the non-obvious contract, default, unit, or edge case rather than paraphrasing the name, signature, or enclosing type. "The user ID" adds nothing to `userId: string`, and "Returns null when not found, otherwise returns the record" adds nothing to `findUser(id: string): User | null`. If nothing non-obvious remains, delete the comment completely—retaining only required metadata such as `/** @since @next */` when the project uses `@since` tags.
+
+Apply the same test to reasoning. "Uses a map for efficient lookups" merely explains a familiar data structure. State the local constraint or consequence directly rather than lecturing on general language, type-system, or library mechanics. Keep rationale when it explains a non-obvious choice or a concrete constraint that a maintainer needs to preserve. Do not invent a justification to give a comment something to say.
 
 A non-exported helper can still need a behavioral guarantee:
 
@@ -37,7 +36,7 @@ Follow established doc-comment formatting and tag usage. For public API boundari
 
 ## Explain implementation constraints
 
-Comment workarounds, ordering requirements, compatibility constraints, unusual values, or redundant-looking guards when a reader could otherwise change them and break behavior. State the local failure and enough of its cause to make the constraint understandable.
+Comment workarounds, ordering requirements, compatibility constraints, unusual values, or redundant-looking guards when a reader could otherwise change them and break behavior. State the local failure and enough of its cause to make the constraint understandable—in the fewest words that preserve the warning, rather than two sentences when a brief phrase suffices. Do not write inline comments that merely narrate what the next branch, loop, pass, assignment, JSX block, stylesheet rule, or short wrapper already shows; comment only an invariant the code does not make visible, such as why one step must finish before the next starts.
 
 ```ts
 // Keep these requests sequential; the upstream service only guarantees
@@ -51,9 +50,9 @@ Comment workarounds, ordering requirements, compatibility constraints, unusual v
 
 Explain the current constraint, rather than development history such as "deferred to a later pass" or "revised from the earlier approach".
 
-### Configuration
+### Declarative and configuration files
 
-Leave self-describing configuration entries bare. Explaining a flag or rule's general meaning does not explain a local decision.
+Leave self-describing configuration and declarative entries bare. Explaining a flag's general meaning or restating what a rule directly declares does not explain a local decision.
 
 Comment locally surprising choices or entries whose modification would break something. For example, if a tool replaces its default plugin set when any plugin is listed:
 
@@ -65,7 +64,7 @@ Comment locally surprising choices or entries whose modification would break som
 
 Attach a doc comment directly to the public or internal symbol it describes. Put implementation rationale beside the line or block someone might change. Avoid distant comments that require searching to find their subject.
 
-Doc comments must not reference repository notes or internal documentation, whether the symbol is public or internal. Regular implementation comments may do so only when the reference cannot reach consumers. Keep the essential local constraint beside the code so it remains understandable without the link. Do not add requirement IDs merely to label implementing code.
+Doc comments must not reference repository notes or internal documentation, whether the symbol is public or internal (doc comments can surface in IDE hovers, declaration files, or generated reference, and working notes may be pruned). Regular implementation comments may do so only when the reference cannot reach consumers. Keep the essential local constraint beside the code so it remains understandable without the link. Do not add requirement IDs merely to label implementing code.
 
 Default to no module header. A synopsis, ownership declaration, export inventory, or requirement pointer does not earn a header merely by being short.
 
@@ -75,11 +74,11 @@ Required license notices and tooling directives are exempt from this default. Co
 
 ## Review
 
+Evaluate every explanatory comment beside the declaration and code it annotates (excluding required tooling directives, license notices, and metadata tags such as `@since`), applying the deletion test: *if I delete this comment, what hidden bug, invariant, or non-obvious contract becomes harder to know?* If nothing, delete it completely.
+
 Apply the shared review in [SKILL.md](../SKILL.md), then check:
 
-* Does the comment form match its subject rather than the symbol's visibility?
-* Does the doc comment add behavior or constraints beyond the name and type?
+* Does every remaining comment match its subject's form (doc comment vs implementation comment) and stay close to it and accurate?
 * Does each workaround retain the warning needed to prevent a harmful change?
-* Are comments close to their subjects and still accurate?
 * Are note links confined to regular comments that cannot reach consumers?
-* For public APIs, have the API reference's boundary and `@since` rules been applied?
+* For public APIs, have the boundary and (when used) `@since` rules in [API documentation](api.md) been applied?

@@ -1,25 +1,24 @@
-export {
-	type ConfigNamespace,
-	type Dependency,
-	type Optional,
-	optional,
-	type RequiredDependency,
-	type Token,
-	token,
-	type TokenValue,
-	type TokenValues,
-	type ValueBrand,
+export { optional, token } from "./token.ts";
+export type {
+	ConfigNamespace,
+	Dependency,
+	Optional,
+	RequiredDependency,
+	Token,
+	TokenValue,
+	TokenValues,
+	ValueBrand,
 } from "./token.ts";
-export { InjectToken, type InjectTokenDecorator } from "./inject.ts";
-export {
-	type AsyncFactoryOptions,
-	type ClassSpec,
-	type ExistingSpec,
-	factory,
-	type FactoryOptions,
-	type FactorySpec,
-	provide,
-	type ProviderScope,
-	type ProviderSpec,
-	type ValueSpec,
+export { InjectToken } from "./inject.ts";
+export type { InjectTokenDecorator } from "./inject.ts";
+export { factory, provide } from "./provider.ts";
+export type {
+	AsyncFactoryOptions,
+	ClassSpec,
+	ExistingSpec,
+	FactoryOptions,
+	FactorySpec,
+	ProviderScope,
+	ProviderSpec,
+	ValueSpec,
 } from "./provider.ts";

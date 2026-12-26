@@ -163,7 +163,8 @@ also accept symbols.
 from it:
 
 ```ts
-import { InjectToken, type TokenValue } from "nestmore";
+import { InjectToken } from "nestmore";
+import type { TokenValue } from "nestmore";
 
 type DbConfig = TokenValue<typeof dbConfig>; // { host: string; port: number }
 
@@ -186,8 +187,8 @@ provide(DB, {
 ```
 
 The key of a `validated` namespace carries the same type, so it works in
-`inject` and `InjectToken` too. Export it as a constant to keep the name `dbConfig` free for
-parameters:
+`inject` and `InjectToken` too. Export it as a constant to keep the name
+`dbConfig` free for parameters:
 
 ```ts
 export const DB_CONFIG = dbConfig.KEY;
@@ -205,10 +206,10 @@ The type can also start from a token. Declare the token first, then point it at
 the namespace. A namespace whose value does not fit the token is a type error:
 
 ```ts
-interface DbOptions {
+type DbOptions = {
 	readonly host: string;
 	readonly port: number;
-}
+};
 
 export const DB_OPTIONS = token<DbOptions>()("DB_OPTIONS");
 

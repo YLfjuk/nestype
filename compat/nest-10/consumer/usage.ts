@@ -17,9 +17,9 @@ import { validated } from "nestmore/config";
 import type { ConfigShape, TypedConfigService } from "nestmore/config";
 import { ValidBody, ValidParam, ValidQuery } from "nestmore/http";
 
-interface Database {
+type Database = {
 	readonly url: string;
-}
+};
 
 class Logger {
 	readonly name: string = "logger";
@@ -50,10 +50,10 @@ const DB_CONFIG = dbConfig.KEY;
 
 type DbConfig = TokenValue<typeof dbConfig>;
 
-interface DbOptions {
+type DbOptions = {
 	readonly host: string;
 	readonly port: number;
-}
+};
 
 const DB_OPTIONS = token<DbOptions>()("DB_OPTIONS");
 
