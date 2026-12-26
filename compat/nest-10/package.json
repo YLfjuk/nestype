@@ -22,10 +22,5 @@
 		"typescript": "5.0.4",
 		"vite-plus": "catalog:",
 		"zod": "catalog:"
-	},
-	"dependenciesMeta": {
-		"nestmore": {
-			"injected": true
-		}
 	}
 }
