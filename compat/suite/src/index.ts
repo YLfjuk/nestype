@@ -258,7 +258,8 @@ export const defineCompatSuite = (modules: CompatModules) => {
 		});
 	});
 
-	describe("validated route parameters", () => {
+	// The first request loads Express, which can take seconds before the disk has cached it.
+	describe("validated route parameters", { timeout: 30_000 }, () => {
 		@modules.Controller("databases")
 		class DatabasesController {
 			@modules.Post(":replicas")
