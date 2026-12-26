@@ -10,43 +10,31 @@ import type {
 	ValueProvider,
 } from "@nestjs/common";
 
-import {
-	type ConfigNamespace,
-	type Dependency,
-	type TokenValue,
-	type TokenValues,
-	toFactoryDependency,
-	toInjectionToken,
-	type ValueBrand,
-} from "./token.ts";
+import { toFactoryDependency, toInjectionToken } from "./token.ts";
+import type { ConfigNamespace, Dependency, TokenValue, TokenValues, ValueBrand } from "./token.ts";
 
-/** Options shared by factory and class providers. */
-export interface ProviderScope {
+export type ProviderScope = {
 	readonly scope?: Scope;
 	readonly durable?: boolean;
-}
+};
 
-/** The options of a factory provider for a token whose value type is `T`. */
-export interface FactorySpec<T, I extends ReadonlyArray<Dependency>> extends ProviderScope {
+export type FactorySpec<T, I extends ReadonlyArray<Dependency>> = {
 	/** The dependencies NestJS passes to `useFactory`, in order. */
 	readonly inject?: I;
 	readonly useFactory: (...dependencies: TokenValues<I>) => T | Promise<T>;
-}
+} & ProviderScope;
 
-/** The options of a value provider for a token whose value type is `T`. */
-export interface ValueSpec<T> {
+export type ValueSpec<T> = {
 	readonly useValue: T;
-}
+};
 
-/** The options of a class provider for a token whose value type is `T`. */
-export interface ClassSpec<T> extends ProviderScope {
+export type ClassSpec<T> = {
 	readonly useClass: Type<T>;
-}
+} & ProviderScope;
 
-/** The options of a provider for a token of type `T` that reuses the value of the token `E`. */
-export interface ExistingSpec<T, E extends InjectionToken> {
+export type ExistingSpec<T, E extends InjectionToken> = {
 	readonly useExisting: E & (TokenValue<E> extends T ? unknown : ValueBrand<T>);
-}
+};
 
 /** The options {@link factory} takes. */
 export interface FactoryOptions<R, I extends ReadonlyArray<Dependency>> {
@@ -75,14 +63,13 @@ type SpecKey =
 /** Forbids the options of the other kinds of provider. */
 type Only<S> = S & { readonly [P in Exclude<SpecKey, keyof S>]?: never };
 
-/** The options of any provider for a token whose value type is `T`. */
 export type ProviderSpec<
 	T,
 	I extends ReadonlyArray<Dependency>,
 	E extends InjectionToken = InjectionToken,
 > = Only<FactorySpec<T, I>> | Only<ValueSpec<T>> | Only<ClassSpec<T>> | Only<ExistingSpec<T, E>>;
 
-/** The NestJS provider type that matches the option names `N`. */
+/** `N` is a union of option names, so each branch looks for the one that identifies its kind. */
 type ProviderOf<T, N> = "useFactory" extends N
 	? FactoryProvider<T>
 	: "useClass" extends N
@@ -91,7 +78,6 @@ type ProviderOf<T, N> = "useFactory" extends N
 			? ExistingProvider<T>
 			: ValueProvider<T>;
 
-/** The key NestJS sees for a token or config namespace. */
 type KeyOf<K> = K extends ConfigNamespace ? K["KEY"] : K;
 
 /**
@@ -124,16 +110,12 @@ export function provide<
 ): ProviderOf<TokenValue<K>, N> & { readonly provide: KeyOf<K> };
 export function provide(
 	token: InjectionToken,
-	spec: { readonly inject?: unknown; readonly useExisting?: InjectionToken },
+	spec: ProviderSpec<unknown, ReadonlyArray<Dependency>>,
 ) {
 	const key = toInjectionToken(token);
 
-	if ("useFactory" in spec && "inject" in spec && Array.isArray(spec.inject)) {
-		return {
-			...spec,
-			provide: key,
-			inject: (spec.inject as ReadonlyArray<Dependency>).map(toFactoryDependency),
-		};
+	if (spec.inject !== undefined) {
+		return { ...spec, provide: key, inject: spec.inject.map(toFactoryDependency) };
 	}
 
 	if (spec.useExisting !== undefined) {

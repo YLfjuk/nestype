@@ -11,9 +11,9 @@ import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 
 import { factory, optional, provide, token } from "nestmore";
 
-interface Database {
+type Database = {
 	readonly url: string;
-}
+};
 
 class Logger {
 	readonly name: string = "logger";

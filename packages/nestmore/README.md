@@ -205,10 +205,10 @@ The type can also start from a token. Declare the token first, then point it at
 the namespace. A namespace whose value does not fit the token is a type error:
 
 ```ts
-interface DbOptions {
+type DbOptions = {
 	readonly host: string;
 	readonly port: number;
-}
+};
 
 export const DB_OPTIONS = token<DbOptions>()("DB_OPTIONS");
 
