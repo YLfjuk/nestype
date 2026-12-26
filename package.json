@@ -1,5 +1,5 @@
 {
-	"name": "nestmore-workspace",
+	"name": "root",
 	"private": true,
 	"type": "module",
 	"scripts": {
