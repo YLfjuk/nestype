@@ -67,6 +67,18 @@ export default defineConfig({
 			correctness: "error",
 			suspicious: "error",
 		},
+		rules: {
+			"import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+			"import/no-default-export": "error",
+			"typescript/consistent-type-definitions": ["error", "type"],
+			"typescript/consistent-type-imports": ["error", { fixStyle: "separate-type-imports" }],
+		},
+		overrides: [
+			{
+				files: ["**/vite.config.ts"],
+				rules: { "import/no-default-export": "off" },
+			},
+		],
 		options: {
 			typeAware: true,
 			typeCheck: true,
