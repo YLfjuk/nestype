@@ -83,7 +83,7 @@ export default defineConfig({
 		},
 		overrides: [
 			{
-				files: ["**/vite.config.ts"],
+				files: ["**/*.config.ts"],
 				rules: { "import/no-default-export": "off" },
 			},
 		],

@@ -38,6 +38,13 @@ the individual checks.
 The packages in `compat/` run a shared test suite against NestJS 10, 11, and 12.
 They test the built package, so `pnpm run test` builds it first.
 
+`packages/nestmore/test/http.oracle.test.ts` is an oracle: it checks request
+validation against a model, on generated schema results. It runs with the other
+tests. After you change `src/http.ts` or `src/issue.ts`, run `pnpm run test:gaps` in
+`packages/nestmore`. It changes that code in small ways and lists each change that the
+oracle does not notice. It exits successfully even when it lists some, so read the
+report. A `timeout` can come from a busy machine. Run it again before you act on one.
+
 The `type cost` tests in `packages/nestmore/test` fail when a helper costs the
 TypeScript compiler more work than `attest.instantiations` records. Run these in
 `packages/nestmore`:

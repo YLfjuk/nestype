@@ -106,6 +106,12 @@ a schema that converts its input can reject its own output.
 with the list of messages that `StandardSchemaValidationPipe` builds. The
 exception's `cause` holds the issues.
 
+**An oracle checks validation.** `packages/nestmore/test/http.oracle.test.ts` compares
+the pipe with a model for generated schema results: valid, invalid, or failing, and
+returned as a value, a promise, or another library's promise. Its gap check runs on
+demand and not in CI, because it reports some changes that other tests cover, such as
+the `error` field that only NestJS 10 and 11 leave out.
+
 ## Performance
 
 **Type cost is tested.** The tests record how many type instantiations each helper
