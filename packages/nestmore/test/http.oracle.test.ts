@@ -1,6 +1,7 @@
 import "reflect-metadata";
 
-import { HttpException, type PipeTransform } from "@nestjs/common";
+import { HttpException } from "@nestjs/common";
+import type { PipeTransform } from "@nestjs/common";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 import { differs, oracleProperty, pass } from "@tanstack/oracles";
 import * as fc from "fast-check";
@@ -10,21 +11,21 @@ import { ValidBody } from "nestmore/http";
 /** How a schema hands over its result. A foreign promise is not an instance of `Promise`. */
 type Delivery = "value" | "promise" | "foreign promise";
 
-interface Issue {
+type Issue = {
 	readonly message: string;
 	readonly path: ReadonlyArray<{
 		readonly key: string | number;
 		readonly wrapped: boolean;
 	}> | null;
-}
+};
 
-interface History {
+type History = {
 	readonly delivery: Delivery;
 	readonly fails: boolean;
 	readonly output: string | number | boolean | null;
 	/** An empty list is invalid too: only the absence of `issues` means success. */
 	readonly issues: ReadonlyArray<Issue> | null;
-}
+};
 
 const toResult = ({ output, issues }: History): StandardSchemaV1.Result<unknown> =>
 	issues === null

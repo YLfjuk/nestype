@@ -79,7 +79,7 @@
 		"build": "vp pack",
 		"typecheck": "tsc --noEmit",
 		"test": "vp test run",
-		"test:gaps": "oracle-gaps --package . --seed 1"
+		"test:gaps": "oracle-gaps --package . --config gaps.config.ts --seed 1"
 	},
 	"dependencies": {
 		"@standard-schema/spec": "1.1.0"
