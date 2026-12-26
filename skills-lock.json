@@ -1,0 +1,66 @@
+{
+  "skills": {
+    "abstraction-boundaries": {
+      "commit": "2ac5c1b7a9e5bfe42534b5cf897b77da73c91fd8",
+      "computedHash": "7404b4b993f5b025ce4a546cc776f9411812fd162e6d6f08678d9b1cdd286502",
+      "installMode": "copy",
+      "skillPath": "skills/architecture/abstraction-boundaries/SKILL.md",
+      "source": "YLfjuk/skills",
+      "sourceType": "github"
+    },
+    "codebase-structure": {
+      "commit": "2ac5c1b7a9e5bfe42534b5cf897b77da73c91fd8",
+      "computedHash": "3489a92a5803393f9227704978afec77ebfb5d122e75841e7aa6def15c16adbb",
+      "installMode": "copy",
+      "skillPath": "skills/architecture/codebase-structure/SKILL.md",
+      "source": "YLfjuk/skills",
+      "sourceType": "github"
+    },
+    "deslop": {
+      "computedHash": "104e1041830c5ad58da3805289a77dbba4eee7dd96d4547b3eaeecbd761618d8",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/I7JhAOA6xTzFenmm",
+      "wellKnownDigest": "sha256:740038c614fc7fdef772806e59f7bd901d7b7184cf0a74022f7de8a6462d35e5"
+    },
+    "documentation": {
+      "commit": "2ac5c1b7a9e5bfe42534b5cf897b77da73c91fd8",
+      "computedHash": "e6a6552aba2123eb899cddbae725ac4a2dc656585a05cb233fe26ff7b1e376a5",
+      "installMode": "copy",
+      "skillPath": "skills/writing/documentation/SKILL.md",
+      "source": "YLfjuk/skills",
+      "sourceType": "github"
+    },
+    "orwell-clear-writing": {
+      "commit": "2ac5c1b7a9e5bfe42534b5cf897b77da73c91fd8",
+      "computedHash": "692c432f68ebe6d8195350edb3246def639d0407d2cd11b495ddc92aa8c19c05",
+      "installMode": "copy",
+      "skillPath": "skills/writing/orwell-clear-writing/SKILL.md",
+      "source": "YLfjuk/skills",
+      "sourceType": "github"
+    },
+    "ponytail": {
+      "computedHash": "3af42a29c072819c06c2827b1de7b1f0b8537cb6307e4ae2669010fd17c489bb",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/I7JhAOA6xTzFenmm",
+      "wellKnownDigest": "sha256:388ec42c9551f47d12555b1723b1af67b8fe18a8afbea0a8db96cfb870eb3803"
+    },
+    "typescript-conventions": {
+      "commit": "2ac5c1b7a9e5bfe42534b5cf897b77da73c91fd8",
+      "computedHash": "848311134af2a164e894d7f8b36c5028c2a039cafa58375fb39246a77e9620fc",
+      "installMode": "copy",
+      "skillPath": "skills/taste/typescript-conventions/SKILL.md",
+      "source": "YLfjuk/skills",
+      "sourceType": "github"
+    },
+    "unslop": {
+      "computedHash": "41e6144b38608880c06090a10f0d6ed922d670d5f7661df40af75f2e39628fc4",
+      "source": "skills.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://skills.sh/p/I7JhAOA6xTzFenmm",
+      "wellKnownDigest": "sha256:c5c66e09af620e2413137fab5c17871c8e5d7fe512ddddf59b84c9b0f1b26040"
+    }
+  },
+  "version": 2
+}

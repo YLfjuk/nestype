@@ -1,0 +1,64 @@
+{
+	"name": "nestmore",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Typed tokens, factory providers, and config for NestJS.",
+	"keywords": [
+		"dependency-injection",
+		"nest",
+		"nestjs",
+		"typescript"
+	],
+	"homepage": "https://github.com/YLfjuk/nestmore/tree/main/packages/nestmore#readme",
+	"bugs": {
+		"url": "https://github.com/YLfjuk/nestmore/issues"
+	},
+	"license": "MIT",
+	"author": "YLfjuk (https://github.com/YLfjuk)",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/YLfjuk/nestmore.git",
+		"directory": "packages/nestmore"
+	},
+	"files": [
+		"dist",
+		"src"
+	],
+	"type": "module",
+	"sideEffects": false,
+	"main": "./dist/index.cjs",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.cts",
+	"exports": {
+		".": {
+			"@nestmore/dev.src": "./src/index.ts",
+			"import": "./dist/index.js",
+			"require": "./dist/index.cjs"
+		},
+		"./package.json": "./package.json"
+	},
+	"publishConfig": {
+		"exports": {
+			".": {
+				"import": "./dist/index.js",
+				"require": "./dist/index.cjs"
+			},
+			"./package.json": "./package.json"
+		},
+		"access": "public"
+	},
+	"scripts": {
+		"build": "vp pack",
+		"typecheck": "tsc --noEmit",
+		"test": "vp test run"
+	},
+	"devDependencies": {
+		"@arethetypeswrong/core": "catalog:",
+		"publint": "catalog:",
+		"typescript": "catalog:",
+		"vite-plus": "catalog:"
+	},
+	"engines": {
+		"node": ">=22"
+	}
+}
