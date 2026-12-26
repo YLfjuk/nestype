@@ -1,17 +1,12 @@
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 import { z } from "zod";
 
-import { provide, token, type TokenValue } from "nestmore";
-import {
-	type ConfigPath,
-	type ConfigPathValue,
-	type ConfigShape,
-	ConfigValidationError,
-	type TypedConfigService,
-	validated,
-} from "nestmore/config";
+import { provide, token } from "nestmore";
+import type { TokenValue } from "nestmore";
+import { ConfigValidationError, validated } from "nestmore/config";
+import type { ConfigPath, ConfigPathValue, ConfigShape, TypedConfigService } from "nestmore/config";
 
-const schema = z.object({
+const DbConfigSchema = z.object({
 	host: z.string(),
 	port: z.coerce.number(),
 	pool: z.object({ max: z.number().optional() }).optional(),
@@ -26,15 +21,15 @@ const namespace = <F extends () => unknown>(
 
 describe("validated", () => {
 	it("resolves to the schema output", async () => {
-		const load = validated(schema, () => ({ host: "localhost", port: "5432" }));
+		const load = validated(DbConfigSchema, () => ({ host: "localhost", port: "5432" }));
 
 		await expect(load()).resolves.toEqual({ host: "localhost", port: 5432 });
-		expectTypeOf(load).returns.resolves.toEqualTypeOf<z.output<typeof schema>>();
+		expectTypeOf(load).returns.resolves.toEqualTypeOf<z.output<typeof DbConfigSchema>>();
 	});
 
 	it("rejects with every issue", async () => {
 		// @ts-expect-error The schema input requires a string host.
-		const load = validated(schema, () => ({ host: 1, port: "five" }));
+		const load = validated(DbConfigSchema, () => ({ host: 1, port: "five" }));
 
 		const error = await load().catch((caught: unknown) => caught);
 		if (!(error instanceof ConfigValidationError)) throw error;
@@ -45,19 +40,23 @@ describe("validated", () => {
 
 const dbConfig = namespace(
 	"db",
-	validated(schema, () => ({ host: "", port: "" })),
+	validated(DbConfigSchema, () => ({ host: "", port: "" })),
 );
 type AppConfig = ConfigShape<{ db: typeof dbConfig }>;
 declare const config: TypedConfigService<AppConfig>;
 
 describe("config types", () => {
 	it("reads a namespace's validated value", () => {
-		expectTypeOf<TokenValue<typeof dbConfig>>().toEqualTypeOf<z.output<typeof schema>>();
+		expectTypeOf<TokenValue<typeof dbConfig>>().toEqualTypeOf<
+			z.output<typeof DbConfigSchema>
+		>();
 	});
 
 	it("carries the value type on the namespace's key", () => {
 		const DB_CONFIG = dbConfig.KEY;
-		expectTypeOf<TokenValue<typeof DB_CONFIG>>().toEqualTypeOf<z.output<typeof schema>>();
+		expectTypeOf<TokenValue<typeof DB_CONFIG>>().toEqualTypeOf<
+			z.output<typeof DbConfigSchema>
+		>();
 		expectTypeOf(DB_CONFIG).toExtend<string>();
 
 		const PORT = token<number>()("PORT");

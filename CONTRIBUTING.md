@@ -25,7 +25,7 @@ pnpm install
 ### Agent skills
 
 Project agent skills come from [skills.sh](https://skills.sh). Restore them with
-`npx skills experimental_install`, and update them with `npx skills update -p`.
+`npx skills install`, and update them with `npx skills update -p`.
 
 ## Checks
 

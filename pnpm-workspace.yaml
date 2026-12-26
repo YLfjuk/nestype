@@ -2,7 +2,6 @@ packages:
     - packages/*
     - compat/*
 
-# Shared dependency versions. Reference them with "catalog:" in package.json.
 catalog:
     "@arethetypeswrong/core": 0.18.5
     "@ark/attest": 0.59.12

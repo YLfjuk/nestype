@@ -3,9 +3,9 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { InjectToken, token } from "nestmore";
 
-interface Database {
+type Database = {
 	readonly url: string;
-}
+};
 
 class Logger {
 	readonly name: string = "logger";

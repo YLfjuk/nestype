@@ -1,10 +1,11 @@
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 
-import { optional, type Token, token, type TokenValue } from "nestmore";
+import { optional, token } from "nestmore";
+import type { Token, TokenValue } from "nestmore";
 
-interface Database {
+type Database = {
 	readonly query: (sql: string) => unknown;
-}
+};
 
 class Logger {
 	readonly name = "logger";
