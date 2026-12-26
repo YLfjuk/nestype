@@ -10,11 +10,8 @@ import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 
 import { defineCompatSuite } from "@nestmore/compat-suite";
 import * as nestmore from "nestmore";
-import * as nestmoreConfig from "nestmore/config";
 
 defineCompatSuite({
-	nestmore,
-	nestmoreConfig,
 	vitest: { describe, expect, it },
 	NestFactory,
 	ConfigurableModuleBuilder,
