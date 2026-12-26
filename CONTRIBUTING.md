@@ -4,9 +4,6 @@ nestmore is in early development. The [requirements](notes/requirements.md) and
 [decisions](notes/decisions.md) describe what the library must do and why. Open
 an issue before starting a large change, so the design can be discussed first.
 
-The package is marked `private` until its first release, so the release
-workflow does not publish it yet.
-
 ## Requirements
 
 - Node.js: a version in the `engines.node` range of the root
