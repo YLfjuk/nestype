@@ -1,6 +1,6 @@
 {
 	"name": "nestmore",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
 	"description": "Typed tokens, factory providers, and config for NestJS.",
 	"keywords": [
