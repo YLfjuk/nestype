@@ -3,6 +3,8 @@
 	// Its module resolution does not read package.json "exports".
 	"compilerOptions": {
 		"module": "commonjs",
+		// nestmore is a link to its source package, which has another NestJS version.
+		"paths": { "@nestjs/common": ["../node_modules/@nestjs/common"] },
 		"emitDecoratorMetadata": true,
 		"experimentalDecorators": true,
 		"allowSyntheticDefaultImports": true,
