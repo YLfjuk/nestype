@@ -1,3 +1,4 @@
+import { attest } from "@ark/attest";
 import type {
 	ClassProvider,
 	ExistingProvider,
@@ -136,6 +137,48 @@ describe("provide", () => {
 		provide(DB_URL, { useExisting: dbConfig });
 		// @ts-expect-error A number is not the namespace's value.
 		provide(dbConfig, { useValue: 5432 });
+	});
+});
+
+describe("type cost", () => {
+	it("provides a value", () => {
+		attest.instantiations([287, "instantiations"]);
+
+		return provide(DB_URL, { useValue: "" });
+	});
+
+	it("provides a class", () => {
+		attest.instantiations([212, "instantiations"]);
+
+		return provide(Logger, { useClass: Logger });
+	});
+
+	it("provides an existing token", () => {
+		attest.instantiations([196, "instantiations"]);
+
+		return provide(PRIMARY_DB, { useExisting: DB });
+	});
+
+	it("provides a factory's result", () => {
+		attest.instantiations([684, "instantiations"]);
+
+		return provide(DB, {
+			inject: [DB_URL, Logger, dbConfig, optional(Metrics)],
+			useFactory: (url, logger, config, metrics) => ({
+				url: [url, logger.name, config.url, metrics?.count].join(""),
+			}),
+		});
+	});
+
+	it("builds async options", () => {
+		attest.instantiations([409, "instantiations"]);
+
+		return factory({
+			inject: [DB_URL, Logger, dbConfig, optional(Metrics)],
+			useFactory: (url, logger, config, metrics) => ({
+				url: [url, logger.name, config.url, metrics?.count].join(""),
+			}),
+		});
 	});
 });
 

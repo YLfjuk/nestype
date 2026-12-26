@@ -1,6 +1,8 @@
 import "reflect-metadata";
 
-import { BadRequestException, type PipeTransform } from "@nestjs/common";
+import { attest } from "@ark/attest";
+import { BadRequestException } from "@nestjs/common";
+import type { PipeTransform } from "@nestjs/common";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
@@ -126,5 +128,22 @@ describe("validated route parameters", () => {
 
 	it("does not make a promise for a synchronous schema", () => {
 		expect(id?.pipes[0]?.transform("7", { type: "param" })).toBe(7);
+	});
+});
+
+describe("type cost", () => {
+	it("checks handler parameters", () => {
+		attest.instantiations([262, "instantiations"]);
+
+		class Controller {
+			update(
+				@ValidParam("id", UserSchema.shape.name) id: string,
+				@ValidBody(UserSchema) user: User,
+			) {
+				return { id, user };
+			}
+		}
+
+		return Controller;
 	});
 });

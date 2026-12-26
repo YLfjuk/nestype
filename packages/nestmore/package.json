@@ -78,8 +78,7 @@
 	"scripts": {
 		"build": "vp pack",
 		"typecheck": "tsc --noEmit",
-		"test": "vp test run",
-		"bench:types": "node --conditions=@nestmore/dev.src bench/types.ts --checker tsgo --benchPercentThreshold 5 --formatCmd \"vp fmt\""
+		"test": "vp test run"
 	},
 	"dependencies": {
 		"@standard-schema/spec": "1.1.0"

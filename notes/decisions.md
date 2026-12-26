@@ -108,10 +108,10 @@ exception's `cause` holds the issues.
 
 ## Performance
 
-**Type cost is tested.** `packages/nestmore/bench/types.ts` records how many type
-instantiations each helper costs a consumer. The count is the same on every
-machine, so CI fails when one grows by more than 5%. The config bench has 390
-paths, to catch a cost that grows with the size of the config.
+**Type cost is tested.** The tests record how many type instantiations each helper
+costs a consumer. The count is the same on every machine, so a test fails when one
+grows by more than 5%. The config test has 390 paths, to catch a cost that grows with
+the size of the config.
 
 **A default value does not resolve every path.** TypeScript reads the type of
 `defaultValue` before it knows the path, and would compute the value type of every

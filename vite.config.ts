@@ -74,6 +74,10 @@ export default defineConfig({
 			"typescript/no-extraneous-class": ["error", { allowWithDecorator: true }],
 			"import/consistent-type-specifier-style": ["error", "prefer-top-level"],
 			"import/no-default-export": "error",
+			"vitest/expect-expect": [
+				"error",
+				{ assertFunctionNames: ["expect", "expectTypeOf", "attest.instantiations"] },
+			],
 			"typescript/consistent-type-definitions": ["error", "type"],
 			"typescript/consistent-type-imports": ["error", { fixStyle: "separate-type-imports" }],
 		},

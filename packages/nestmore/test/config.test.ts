@@ -1,3 +1,4 @@
+import { attest } from "@ark/attest";
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 import { z } from "zod";
 
@@ -94,5 +95,55 @@ describe("config types", () => {
 		expectTypeOf<ConfigPath<Config>>().toEqualTypeOf<"tls" | "tls.mode" | "tls.cert">();
 		expectTypeOf<ConfigPathValue<Config, "tls.mode">>().toEqualTypeOf<"off" | "on">();
 		expectTypeOf<ConfigPathValue<Config, "tls.cert">>().toEqualTypeOf<string | undefined>();
+	});
+});
+
+// attest measures a test outside its describe block, so types declared in the block would
+// silently count as errors.
+type Section = {
+	text: string;
+	count: number;
+	nested?: { text: string; deep?: { flag: boolean; list: Array<string> } };
+};
+type Area = {
+	first: Section;
+	second: Section & { id: 2 };
+	third: Section & { id: 3 };
+	fourth: Section & { id: 4 };
+	fifth: Section & { id: 5 };
+	tls: { mode: "off" } | { mode: "on"; cert: string };
+};
+// 390 paths, so that a cost that grows with every path shows up.
+type LargeConfig = {
+	a: Area;
+	b: Area & { id: "b" };
+	c: Area & { id: "c" };
+	d: Area & { id: "d" };
+	e: Area & { id: "e" };
+	f: Area & { id: "f" };
+	g: Area & { id: "g" };
+	h: Area & { id: "h" };
+};
+
+describe("type cost", () => {
+	it("lists the paths", () => {
+		attest.instantiations([1176, "instantiations"]);
+		const path: ConfigPath<LargeConfig> = "a.first.text";
+
+		return path;
+	});
+
+	it("reads a value", () => {
+		attest.instantiations([1379, "instantiations"]);
+
+		return (service: TypedConfigService<LargeConfig>) =>
+			service.get("a.second.nested.deep.flag");
+	});
+
+	it("reads a value with a default", () => {
+		attest.instantiations([1495, "instantiations"]);
+
+		return (service: TypedConfigService<LargeConfig>) =>
+			service.get("a.second.nested.deep.flag", true);
 	});
 });
