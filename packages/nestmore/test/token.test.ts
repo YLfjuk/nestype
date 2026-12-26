@@ -1,3 +1,4 @@
+import { attest } from "@ark/attest";
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 
 import { optional, token } from "nestmore";
@@ -43,6 +44,14 @@ describe("token", () => {
 
 		expect(LOGGER).toBe(Logger);
 		expectTypeOf<TokenValue<typeof LOGGER>>().toEqualTypeOf<{ readonly name: string }>();
+	});
+});
+
+describe("type cost", () => {
+	it("types a token", () => {
+		attest.instantiations([26, "instantiations"]);
+
+		return token<Date>()("DATE");
 	});
 });
 

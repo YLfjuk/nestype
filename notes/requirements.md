@@ -50,6 +50,12 @@ take this shape.
 - The parameter's declared type must accept the schema's output.
 - An invalid value is answered with status 400 and a message for each issue.
 
+## Performance
+
+- A helper's type cost does not grow with the size of the application's config,
+  apart from listing the config's paths once.
+- A validated parameter adds no promise when its schema is synchronous.
+
 ## Compatibility
 
 - NestJS 10, 11, and 12, with `@nestjs/config` 3, 4, and 12.

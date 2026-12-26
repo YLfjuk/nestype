@@ -38,6 +38,15 @@ the individual checks.
 The packages in `compat/` run a shared test suite against NestJS 10, 11, and 12.
 They test the built package, so `pnpm run test` builds it first.
 
+The `type cost` tests in `packages/nestmore/test` fail when a helper costs the
+TypeScript compiler more work than `attest.instantiations` records. Run these in
+`packages/nestmore`:
+
+- `pnpm run test -u --no-file-parallelism` records new counts, after an intended
+  change or a TypeScript update. Run it twice for a new test: the first run counts the
+  call before it has its arguments.
+- `ATTEST_skipTypes=true pnpm run test` skips the counting, for a faster run.
+
 CI runs the same scripts on Ubuntu and Windows, and builds and tests on the
 minimum and newest supported Node.js lines.
 

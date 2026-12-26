@@ -22,18 +22,24 @@ export type ValidParameterDecorator<V> = <
 	parameterIndex: I & CheckParameter<V, HandlerParameter<T, K, I>>,
 ) => void;
 
-const schemaPipe = (schema: StandardSchemaV1): PipeTransform => ({
-	transform: async (value: unknown) => {
-		const result = await schema["~standard"].validate(value);
-		if (result.issues !== undefined) {
-			throw new BadRequestException(result.issues.map(formatIssue), {
-				cause: result.issues,
-				// NestJS 10 and 11 leave `error` out of the response without it.
-				description: "Bad Request",
-			});
-		}
+const toValue = <T>(result: StandardSchemaV1.Result<T>): T => {
+	if (result.issues !== undefined) {
+		throw new BadRequestException(result.issues.map(formatIssue), {
+			cause: result.issues,
+			// NestJS 10 and 11 leave `error` out of the response without it.
+			description: "Bad Request",
+		});
+	}
 
-		return result.value;
+	return result.value;
+};
+
+const schemaPipe = (schema: StandardSchemaV1): PipeTransform => ({
+	transform: (value: unknown) => {
+		const result = schema["~standard"].validate(value);
+
+		// Most schemas validate synchronously, and a promise would only delay the request.
+		return "then" in result ? result.then(toValue) : toValue(result);
 	},
 });
 

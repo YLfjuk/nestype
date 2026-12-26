@@ -11,3 +11,4 @@ Thumbs.db
 dist/
 coverage/
 *.tsbuildinfo
+.attest/

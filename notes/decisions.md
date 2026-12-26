@@ -106,6 +106,22 @@ a schema that converts its input can reject its own output.
 with the list of messages that `StandardSchemaValidationPipe` builds. The
 exception's `cause` holds the issues.
 
+## Performance
+
+**Type cost is tested.** The tests record how many type instantiations each helper
+costs a consumer. The count is the same on every machine, so a test fails when one
+grows by more than 5%. The config test has 390 paths, to catch a cost that grows with
+the size of the config.
+
+**A default value does not resolve every path.** TypeScript reads the type of
+`defaultValue` before it knows the path, and would compute the value type of every
+path in the config. `DefinedPathValue` delays that until the path is known.
+
+**The validation pipe is synchronous when the schema is.** It returns a promise
+only when the schema does. It looks for a `then` method and not for an instance of
+`Promise`, because another library's promise would otherwise pass as a valid
+result, and the handler would receive `undefined` without validation.
+
 ## Compatibility
 
 **NestJS 10 to 12.** The injection token, factory provider, and optional

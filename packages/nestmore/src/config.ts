@@ -86,29 +86,35 @@ export type ConfigPath<S, D extends number = 6> = [D] extends [never]
 				[K in keyof S & string]: K | `${K}.${ConfigPath<S[K], Depth[D]>}`;
 			}[keyof S & string];
 
-type KeyofUnion<T> = T extends unknown ? keyof T : never;
+type KeyofUnion<S> = S extends unknown ? keyof S : never;
 
-/** Lets a union be indexed by keys that only some members have. */
-type PatchUnion<T, K extends PropertyKey = KeyofUnion<T>> = T extends unknown
-	? T & { readonly [P in Exclude<K, keyof T>]?: never }
-	: never;
-
-type Fields<S> = PatchUnion<NonNullable<S>>;
-
-type UndefinedIfNullish<S> = S extends null | undefined ? undefined : never;
+/** The type of a field of an object union. Members without the field add `undefined`. */
+type Field<S, K> = S extends unknown ? (K extends keyof S ? S[K] : undefined) : never;
 
 /**
  * The type of the value at a dot path of a config object. It includes
  * `undefined` when a parent is optional, or when only some members of a union
  * have the key.
  */
-export type ConfigPathValue<S, P extends string> = P extends keyof Fields<S>
-	? Fields<S>[P] | UndefinedIfNullish<S>
-	: P extends `${infer H}.${infer R}`
-		? H extends keyof Fields<S>
-			? ConfigPathValue<Fields<S>[H], R> | UndefinedIfNullish<S>
-			: never
-		: never;
+export type ConfigPathValue<S, P extends string> =
+	P extends KeyofUnion<S>
+		? Field<S, P>
+		: P extends `${infer H}.${infer R}`
+			? H extends KeyofUnion<S>
+				? ConfigPathValue<Field<S, H>, R>
+				: never
+			: never;
+
+/**
+ * The value at a dot path without `undefined`.
+ *
+ * TypeScript reads a parameter's type before it knows `P`. Used there,
+ * {@link ConfigPathValue} would resolve for every path of the config. `infer`
+ * delays it until `P` is known.
+ */
+type DefinedPathValue<S, P extends string> = [P] extends [infer Q extends string]
+	? Exclude<ConfigPathValue<S, Q>, undefined>
+	: never;
 
 /**
  * The parts of `ConfigService` from `@nestjs/config` typed by dot path.
@@ -126,8 +132,8 @@ export type ConfigPathValue<S, P extends string> = P extends keyof Fields<S>
 export type TypedConfigService<S> = {
 	get<P extends ConfigPath<S>>(
 		path: P,
-		defaultValue: Exclude<ConfigPathValue<S, P>, undefined>,
-	): Exclude<ConfigPathValue<S, P>, undefined>;
+		defaultValue: DefinedPathValue<S, P>,
+	): DefinedPathValue<S, P>;
 	// Last, because ReturnType reads the last overload.
 	get<P extends ConfigPath<S>>(path: P): ConfigPathValue<S, P>;
 	getOrThrow<P extends ConfigPath<S>>(path: P): NonNullable<ConfigPathValue<S, P>>;

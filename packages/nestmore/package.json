@@ -85,7 +85,9 @@
 	},
 	"devDependencies": {
 		"@arethetypeswrong/core": "catalog:",
+		"@ark/attest": "catalog:",
 		"@nestjs/common": "catalog:",
+		"arktype": "catalog:",
 		"publint": "catalog:",
 		"reflect-metadata": "catalog:",
 		"rxjs": "catalog:",

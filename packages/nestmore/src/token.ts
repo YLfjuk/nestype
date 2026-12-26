@@ -42,14 +42,14 @@ export type Dependency = RequiredDependency | Optional<RequiredDependency>;
  * - A plain string or symbol provides `unknown`.
  */
 export type TokenValue<D> =
-	D extends Optional<infer R>
-		? TokenValue<R> | undefined
-		: D extends ValueBrand<infer T>
-			? T
+	D extends ValueBrand<infer T>
+		? T
+		: D extends abstract new (...args: never) => infer I
+			? I
 			: D extends ConfigNamespace
 				? Awaited<ReturnType<D>>
-				: D extends abstract new (...args: never) => infer I
-					? I
+				: D extends Optional<infer R>
+					? TokenValue<R> | undefined
 					: unknown;
 
 export type TokenValues<I extends ReadonlyArray<unknown>> = {
