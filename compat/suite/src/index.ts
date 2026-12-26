@@ -1,12 +1,16 @@
 // Runs the same checks against the NestJS version of each compat package. The
-// package passes in its own nestmore, NestJS, and test modules, so every check resolves
+// package passes in its own NestJS and test modules, so every check resolves
 // providers with that version and reports to that package's test runner.
 import type { StandardSchemaV1 } from "@standard-schema/spec";
 import type * as Vitest from "vite-plus/test";
 
-import type * as nestmore from "nestmore";
-import type * as nestmoreConfig from "nestmore/config";
-import type * as nestmoreHttp from "nestmore/http";
+import * as nestmore from "nestmore";
+import * as nestmoreConfig from "nestmore/config";
+import * as nestmoreHttp from "nestmore/http";
+
+const { buildModule, factory, InjectToken, optional, provide, token } = nestmore;
+const { ConfigValidationError, validated } = nestmoreConfig;
+const { ValidBody, ValidParam, ValidQuery } = nestmoreHttp;
 
 type Key = string | symbol | (abstract new (...args: never) => unknown);
 
@@ -37,9 +41,6 @@ type ConfigFactory = () => Promise<Record<string, unknown>>;
 
 // Methods, so each NestJS version's wider signatures fit.
 type CompatModules = {
-	readonly nestmore: object;
-	readonly nestmoreConfig: object;
-	readonly nestmoreHttp: object;
 	readonly vitest: Pick<typeof Vitest, "describe" | "expect" | "it">;
 	readonly NestFactory: {
 		createApplicationContext(
@@ -136,29 +137,19 @@ const NumberSchema: StandardSchemaV1<string, number> = {
 	},
 };
 
+const DB = token<Database>()("DB");
+const DB_OPTIONS = token<{ readonly host: string; readonly port: number }>()("DB_OPTIONS");
+const DB_URL = token<string>()("DB_URL");
+const PRIMARY_DB = token<Database>()(Symbol("PRIMARY_DB"));
+const MISSING = token<number>()("MISSING");
+const PORT = token<number>()("PORT");
+const REPLICAS = token<number>()("REPLICAS");
+
 const keys = (module: object) => new Set(Object.keys(module));
 
 export const defineCompatSuite = (modules: CompatModules) => {
 	const { describe, expect, it } = modules.vitest;
 	const { NestFactory, ConfigModule, ConfigService } = modules;
-	// TypeScript cannot compare generic functions across copies of nestmore. Each
-	// compat package checks the types of its own copy.
-	const { buildModule, factory, InjectToken, optional, provide, token } =
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-		modules.nestmore as typeof nestmore;
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	const { ConfigValidationError, validated } = modules.nestmoreConfig as typeof nestmoreConfig;
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion
-	const { ValidBody, ValidParam, ValidQuery } = modules.nestmoreHttp as typeof nestmoreHttp;
-
-	const DB = token<Database>()("DB");
-	const DB_OPTIONS = token<{ readonly host: string; readonly port: number }>()("DB_OPTIONS");
-	const DB_URL = token<string>()("DB_URL");
-	const PRIMARY_DB = token<Database>()(Symbol("PRIMARY_DB"));
-	const MISSING = token<number>()("MISSING");
-	const PORT = token<number>()("PORT");
-	const REPLICAS = token<number>()("REPLICAS");
-
 	const createContext = async (metadata: Omit<RootModule, "module">) =>
 		NestFactory.createApplicationContext(
 			// The root module matches each version's DynamicModule type, which the suite
@@ -444,13 +435,9 @@ export const defineCompatSuite = (modules: CompatModules) => {
 
 	describe("CommonJS entry points", () => {
 		it("load the same API", () => {
-			expect(keys(modules.requireCommonJs("nestmore"))).toEqual(keys(modules.nestmore));
-			expect(keys(modules.requireCommonJs("nestmore/config"))).toEqual(
-				keys(modules.nestmoreConfig),
-			);
-			expect(keys(modules.requireCommonJs("nestmore/http"))).toEqual(
-				keys(modules.nestmoreHttp),
-			);
+			expect(keys(modules.requireCommonJs("nestmore"))).toEqual(keys(nestmore));
+			expect(keys(modules.requireCommonJs("nestmore/config"))).toEqual(keys(nestmoreConfig));
+			expect(keys(modules.requireCommonJs("nestmore/http"))).toEqual(keys(nestmoreHttp));
 		});
 	});
 };
