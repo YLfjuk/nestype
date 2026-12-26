@@ -1,21 +1,20 @@
-export {
-	type ConfigNamespace,
-	type Dependency,
-	type Optional,
-	optional,
-	type RequiredDependency,
-	type Token,
-	token,
-	type TokenValue,
-	type TokenValues,
-	type ValueBrand,
+export { optional, token } from "./token.ts";
+export type {
+	ConfigNamespace,
+	Dependency,
+	Optional,
+	RequiredDependency,
+	Token,
+	TokenValue,
+	TokenValues,
+	ValueBrand,
 } from "./token.ts";
-export {
-	type ClassSpec,
-	type ExistingSpec,
-	type FactorySpec,
-	provide,
-	type ProviderScope,
-	type ProviderSpec,
-	type ValueSpec,
+export { provide } from "./provider.ts";
+export type {
+	ClassSpec,
+	ExistingSpec,
+	FactorySpec,
+	ProviderScope,
+	ProviderSpec,
+	ValueSpec,
 } from "./provider.ts";
