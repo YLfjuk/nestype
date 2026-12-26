@@ -2,12 +2,14 @@ import type {
 	ClassProvider,
 	ExistingProvider,
 	FactoryProvider,
+	ModuleMetadata,
 	Provider,
 	ValueProvider,
 } from "@nestjs/common";
+import { Module } from "@nestjs/common";
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 
-import { optional, provide, token } from "nestmore";
+import { factory, optional, provide, token } from "nestmore";
 
 type Database = {
 	readonly url: string;
@@ -134,5 +136,57 @@ describe("provide", () => {
 		provide(DB_URL, { useExisting: dbConfig });
 		// @ts-expect-error A number is not the namespace's value.
 		provide(dbConfig, { useValue: 5432 });
+	});
+});
+
+describe("factory", () => {
+	type Options = {
+		readonly type: "postgres" | "sqlite";
+		readonly url: string;
+	};
+
+	@Module({})
+	class DbModule {}
+	// Like `forRootAsync` of a module built with NestJS.
+	const forRootAsync = (options: {
+		imports?: ModuleMetadata["imports"];
+		// oxlint-disable-next-line typescript/no-explicit-any -- NestJS declares `any` here.
+		inject?: Array<any>;
+		// oxlint-disable-next-line typescript/no-explicit-any -- NestJS declares `any` here.
+		useFactory?: (...args: Array<any>) => Promise<Options> | Options;
+	}) => options;
+
+	it("infers factory parameters and converts the inject list", () => {
+		const options = forRootAsync(
+			factory({
+				imports: [DbModule],
+				inject: [dbConfig, Logger, optional(Metrics)],
+				useFactory: (config, logger, metrics) => {
+					expectTypeOf(config).toEqualTypeOf<{ url: string }>();
+					expectTypeOf(logger).toEqualTypeOf<Logger>();
+					expectTypeOf(metrics).toEqualTypeOf<Metrics | undefined>();
+
+					return { type: "postgres", url: config.url };
+				},
+			}),
+		);
+
+		expect(options).toMatchObject({
+			imports: [DbModule],
+			inject: ["CONFIGURATION(db)", Logger, { token: Metrics, optional: true }],
+		});
+	});
+
+	it("does not need dependencies", () => {
+		expect(factory({ useFactory: () => 1 })).toMatchObject({ inject: [] });
+		forRootAsync(factory({ useFactory: async () => ({ type: "sqlite", url: "" }) }));
+	});
+
+	// oxlint-disable-next-line vitest/expect-expect -- The @ts-expect-error comments are the assertions.
+	it("rejects wrong parameters and results", () => {
+		// @ts-expect-error The namespace's value is not a number.
+		factory({ inject: [dbConfig], useFactory: (config: number) => config });
+		// @ts-expect-error The module's url option is a string.
+		forRootAsync(factory({ inject: [PORT], useFactory: (url) => ({ type: "sqlite", url }) }));
 	});
 });

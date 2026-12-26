@@ -9,10 +9,14 @@ export type {
 	TokenValues,
 	ValueBrand,
 } from "./token.ts";
-export { provide } from "./provider.ts";
+export { InjectToken } from "./inject.ts";
+export type { InjectTokenDecorator } from "./inject.ts";
+export { factory, provide } from "./provider.ts";
 export type {
+	AsyncFactoryOptions,
 	ClassSpec,
 	ExistingSpec,
+	FactoryOptions,
 	FactorySpec,
 	ProviderScope,
 	ProviderSpec,

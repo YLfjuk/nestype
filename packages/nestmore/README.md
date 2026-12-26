@@ -1,7 +1,7 @@
 # nestmore
 
-Helpers for NestJS. The first ones cover typed tokens, factory providers, and
-config.
+Helpers for NestJS. The first ones cover typed tokens, factory providers,
+constructor injection, and config.
 
 nestmore checks NestJS dependency injection at compile time. Tokens carry the
 type of the value they provide, factory parameters follow their `inject` list,
@@ -73,17 +73,56 @@ A plain string or symbol that was not given a type provides `unknown`.
 
 ## Constructor injection
 
-NestJS does not check the declared type of an `@Inject` parameter. `TokenValue`
-keeps that type tied to the token:
+`InjectToken` works like `@Inject`, and also checks that the parameter's type
+accepts the token's value:
+
+```ts
+import { InjectToken } from "nestmore";
+
+@Injectable()
+export class UsersRepository {
+	constructor(
+		@InjectToken(DB) private readonly db: Database,
+		@InjectToken(DB_URL) private readonly url: number, // type error: DB_URL is a string
+	) {}
+}
+```
+
+It takes a typed token, a class, or a config namespace. A plain string or symbol
+provides `unknown`, so give it a type with `token` first. `InjectToken` is for
+constructor parameters. Use `@Inject` for properties.
+
+`TokenValue` reads the type from a token, so you do not have to repeat it:
 
 ```ts
 import type { TokenValue } from "nestmore";
 
-@Injectable()
-export class UsersRepository {
-	constructor(@Inject(DB) private readonly db: TokenValue<typeof DB>) {}
-}
+type Db = TokenValue<typeof DB>; // Database
 ```
+
+NestJS's own `@Inject` accepts the same tokens, without the check.
+
+## Dynamic modules
+
+`factory` builds the options of `forRootAsync`, `registerAsync`, and similar
+methods. As in `provide`, the parameter types come from the `inject` list, and
+the module checks the result:
+
+```ts
+import { factory } from "nestmore";
+
+DbModule.forRootAsync(
+	factory({
+		imports: [ConfigModule.forFeature(dbConfig)],
+		inject: [dbConfig],
+		useFactory: ({ host, port }) => ({ driver: "postgres", url: `${host}:${port}` }),
+	}),
+);
+```
+
+Use `provide` for a provider with a token of your own, and `factory` when the
+module you configure owns the token. To set another option of the method, spread
+the result: `{ isGlobal: true, ...factory({ ... }) }`.
 
 ## Config
 
@@ -120,19 +159,23 @@ also accept symbols.
 
 ### Injecting a namespace
 
-The namespace is a normal `registerAs` result, so its `KEY` works with `@Inject`.
-`TokenValue` reads the type of the config from it:
+`InjectToken` takes the namespace, and `TokenValue` reads the type of the config
+from it:
 
 ```ts
+import { InjectToken } from "nestmore";
 import type { TokenValue } from "nestmore";
 
 type DbConfig = TokenValue<typeof dbConfig>; // { host: string; port: number }
 
 @Injectable()
 export class DbHealth {
-	constructor(@Inject(dbConfig.KEY) private readonly config: DbConfig) {}
+	constructor(@InjectToken(dbConfig) private readonly config: DbConfig) {}
 }
 ```
+
+The namespace is a normal `registerAs` result, so `@Inject(dbConfig.KEY)` works
+too.
 
 List a namespace in a factory's `inject` list to receive its validated value:
 
@@ -144,8 +187,8 @@ provide(DB, {
 ```
 
 The key of a `validated` namespace carries the same type, so it works in
-`inject` too. Export it as a constant to keep the name `dbConfig` free for
-parameters:
+`inject` and `InjectToken` too. Export it as a constant to keep the name
+`dbConfig` free for parameters:
 
 ```ts
 export const DB_CONFIG = dbConfig.KEY;

@@ -1,4 +1,8 @@
 {
 	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		// NestJS uses the experimental decorators, and the tests decorate parameters.
+		"experimentalDecorators": true
+	},
 	"include": ["src", "test", "vite.config.ts"]
 }

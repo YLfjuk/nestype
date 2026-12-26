@@ -29,12 +29,29 @@ accepted where a typed token is expected.
 type error names the option that is wrong. The names of the given options
 select the return type.
 
+**`factory` is separate from `provide`.** `provide` builds a provider for a token
+and checks the result against it. In `forRootAsync` the module owns the token and
+checks the result, so `factory` takes no token and returns options that are not a
+provider.
+
+## Constructor injection
+
+**`InjectToken` checks the parameter's type.** TypeScript passes the class and the
+parameter's index to a constructor parameter decorator as types. `InjectToken`
+looks the parameter up in the constructor's signature and compares its type with
+the token's value type. This includes private parameters.
+
+**Decorators get names of their own.** A nestmore decorator never has the same
+name as the NestJS one it is based on, so an import cannot silently pick the
+unchecked version.
+
 ## Runtime boundary
 
-**No runtime dependency on NestJS.** nestmore only builds plain objects that
-NestJS already understands, and it imports NestJS types only. The consumer's
-own copy of NestJS does all resolution, so nestmore works across NestJS majors
-and module formats without loading a second copy.
+**NestJS is a peer dependency.** `InjectToken` calls `Inject` from the consumer's
+copy of `@nestjs/common`. The other helpers build plain objects that NestJS
+already understands. The consumer's own copy of NestJS does all resolution, so
+nestmore works across NestJS majors and module formats without loading a second
+copy.
 
 **One entry point per area.** The root entry point holds the token and provider
 helpers. Other areas get their own subpath, such as `nestmore/config`, so an
@@ -103,9 +120,8 @@ README examples with the compiler options of the NestJS 10 template.
 
 ## Limitations
 
-**Constructor parameters are not checked.** NestJS's `@Inject(TOKEN)` does not
-check the parameter's declared type. The `TokenValue` type keeps the declared
-type in sync with the token, but it does not prevent a wrong annotation.
+**Injected properties are not checked.** `InjectToken` covers constructor
+parameters only. A decorator cannot see the type of a private property.
 
 **Environment variables need an assertion in `load`.** The function passed to
 `validated` returns the schema's input type, and `process.env` values may be
@@ -114,6 +130,7 @@ the value at startup.
 
 ## Not built yet
 
-- Typed `forRootAsync({ inject, useFactory })` options for dynamic modules.
+- `@Body`, `@Query`, and `@Param` counterparts that validate with a Standard Schema
+  and check the parameter's type.
 - Typed `ModuleRef.get` and testing overrides.
-- A lint rule that checks `@Inject(TOKEN)` parameters against the token type.
+- Event handlers checked against a map of events.

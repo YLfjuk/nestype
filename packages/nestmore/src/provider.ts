@@ -3,6 +3,8 @@ import type {
 	ExistingProvider,
 	FactoryProvider,
 	InjectionToken,
+	ModuleMetadata,
+	OptionalFactoryDependency,
 	Scope,
 	Type,
 	ValueProvider,
@@ -32,6 +34,20 @@ export type ClassSpec<T> = {
 
 export type ExistingSpec<T, E extends InjectionToken> = {
 	readonly useExisting: E & (TokenValue<E> extends T ? unknown : ValueBrand<T>);
+};
+
+export type FactoryOptions<R, I extends ReadonlyArray<Dependency>> = {
+	readonly imports?: NonNullable<ModuleMetadata["imports"]>;
+	/** The dependencies NestJS passes to `useFactory`, in order. */
+	readonly inject?: I;
+	readonly useFactory: (...dependencies: TokenValues<I>) => R;
+};
+
+/** Its arrays are mutable, because NestJS modules declare them that way. */
+export type AsyncFactoryOptions<R, I extends ReadonlyArray<Dependency>> = {
+	imports?: NonNullable<ModuleMetadata["imports"]>;
+	inject: Array<InjectionToken | OptionalFactoryDependency>;
+	useFactory: (...dependencies: TokenValues<I>) => R;
 };
 
 type SpecKey =
@@ -106,3 +122,27 @@ export function provide(
 
 	return { ...spec, provide: key };
 }
+
+/**
+ * Builds the options of a dynamic module's async method, such as `forRootAsync`
+ * or `registerAsync`. The factory's parameter types come from `inject`, and the
+ * module checks the factory's result.
+ *
+ * Use {@link provide} for a provider with a token of its own.
+ *
+ * @example
+ * ```ts
+ * DbModule.forRootAsync(
+ *   factory({
+ *     inject: [dbConfig, Logger],
+ *     useFactory: ({ host, port }, logger) => ({ host, port, logger }),
+ *   }),
+ * );
+ * ```
+ */
+export const factory = <R, const I extends ReadonlyArray<Dependency> = readonly []>(
+	options: FactoryOptions<R, I>,
+): AsyncFactoryOptions<R, I> => ({
+	...options,
+	inject: (options.inject ?? []).map(toFactoryDependency),
+});

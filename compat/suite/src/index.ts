@@ -7,7 +7,7 @@ import type * as Vitest from "vite-plus/test";
 import * as nestmore from "nestmore";
 import * as nestmoreConfig from "nestmore/config";
 
-const { optional, provide, token } = nestmore;
+const { factory, InjectToken, optional, provide, token } = nestmore;
 const { ConfigValidationError, validated } = nestmoreConfig;
 
 type Key = string | symbol | (abstract new (...args: never) => unknown);
@@ -19,9 +19,11 @@ type RootModule = {
 };
 
 type ApplicationContext = {
-	get(token: Key): unknown;
+	get(token: Key, options?: { readonly strict: boolean }): unknown;
 	close(): Promise<void>;
 };
+
+type ModuleImport = NonNullable<nestmore.AsyncFactoryOptions<unknown, []>["imports"]>[number];
 
 type ConfigFactory = () => Promise<Record<string, unknown>>;
 
@@ -34,7 +36,14 @@ type CompatModules = {
 			options: { readonly logger: false; readonly abortOnError: false },
 		): Promise<ApplicationContext>;
 	};
+	readonly ConfigurableModuleBuilder: new () => {
+		build(): {
+			readonly ConfigurableModuleClass: { registerAsync(options: object): object };
+			readonly MODULE_OPTIONS_TOKEN: string | symbol;
+		};
+	};
 	readonly ConfigModule: {
+		forFeature(config: ConfigFactory): Promise<object> | object;
 		forRoot(options: {
 			readonly isGlobal: boolean;
 			readonly ignoreEnvFile: boolean;
@@ -61,6 +70,16 @@ class Logger {
 
 class Metrics {
 	readonly count: number = 0;
+}
+
+class Repository {
+	readonly db: Database;
+	readonly port: number;
+
+	constructor(db: Database, port: number) {
+		this.db = db;
+		this.port = port;
+	}
 }
 
 // NestJS identifies the root module by its class.
@@ -102,7 +121,6 @@ const keys = (module: object) => new Set(Object.keys(module));
 export const defineCompatSuite = (modules: CompatModules) => {
 	const { describe, expect, it } = modules.vitest;
 	const { NestFactory, ConfigModule, ConfigService } = modules;
-
 	const createContext = async (metadata: Omit<RootModule, "module">) =>
 		NestFactory.createApplicationContext(
 			// The root module matches each version's DynamicModule type, which the suite
@@ -150,6 +168,59 @@ export const defineCompatSuite = (modules: CompatModules) => {
 			});
 
 			expect(context.get(DB)).toEqual({ url: "async", replicas: 2 });
+			await context.close();
+		});
+	});
+
+	describe("InjectToken", () => {
+		it("injects constructor parameters", async () => {
+			// Called as functions, because the suite does not compile decorators.
+			InjectToken(DB)(Repository, undefined, 0);
+			InjectToken(PORT)(Repository, undefined, 1);
+
+			const context = await createContext({
+				providers: [
+					Repository,
+					provide(DB, { useValue: { url: "db", replicas: undefined } }),
+					provide(PORT, { useValue: 5432 }),
+				],
+			});
+
+			expect(context.get(Repository)).toEqual({
+				db: { url: "db", replicas: undefined },
+				port: 5432,
+			});
+			await context.close();
+		});
+	});
+
+	describe("factory", () => {
+		it("configures a dynamic module from its own imports", async () => {
+			const dbConfig = loadDbConfig("5432");
+			const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN } =
+				new modules.ConfigurableModuleBuilder().build();
+
+			const context = await createContext({
+				imports: [
+					ConfigurableModuleClass.registerAsync(
+						factory({
+							// The module type differs between NestJS versions.
+							// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+							imports: [ConfigModule.forFeature(dbConfig) as ModuleImport],
+							inject: [dbConfig, optional(MISSING)],
+							useFactory: ({ host, port }, missing) => {
+								expect(missing).toBeUndefined();
+
+								return { url: `${host}:${port}` };
+							},
+						}),
+					),
+				],
+			});
+
+			expect(context.get(MODULE_OPTIONS_TOKEN, { strict: false })).toEqual({
+				url: "localhost:5432",
+			});
 			await context.close();
 		});
 	});

@@ -22,8 +22,15 @@ take this shape.
   list. Reordering the list without reordering the parameters is a type error.
 - An optional dependency provides its value type or `undefined`.
 - The value a provider supplies must be assignable to its token's type.
+- `factory` builds the async options of a dynamic module, with the same parameter
+  types as `provide`. The module checks the result.
 - `provide` returns an ordinary NestJS provider object, which can be listed
   next to providers written without nestmore.
+
+## Constructor injection
+
+- `InjectToken` injects a token's value and checks that the parameter's declared
+  type accepts it. NestJS's `@Inject` keeps working.
 
 ## Config
 

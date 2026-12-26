@@ -1,10 +1,10 @@
 // The examples from the package README, typechecked the way a NestJS 10
 // application would. Keep them in sync.
-import { Inject, Injectable, Module } from "@nestjs/common";
+import { ConfigurableModuleBuilder, Inject, Injectable, Module } from "@nestjs/common";
 import { ConfigModule, ConfigService, registerAs } from "@nestjs/config";
 import { z } from "zod";
 
-import { optional, provide, token } from "nestmore";
+import { factory, InjectToken, optional, provide, token } from "nestmore";
 import type { TokenValue } from "nestmore";
 import { validated } from "nestmore/config";
 import type { ConfigShape, TypedConfigService } from "nestmore/config";
@@ -63,11 +63,45 @@ class DbHealth {
 	constructor(@Inject(dbConfig.KEY) readonly config: DbConfig) {}
 }
 
+@Injectable()
+class CheckedRepository {
+	constructor(
+		@InjectToken(DB) private readonly db: Database,
+		@InjectToken(DB_CONFIG) private readonly config: DbConfig,
+		// @ts-expect-error A Database is not a number.
+		@InjectToken(DB) private readonly wrong: number,
+	) {}
+
+	describe() {
+		return [this.db.url, this.config.host, this.wrong];
+	}
+}
+
+const { ConfigurableModuleClass } = new ConfigurableModuleBuilder<{
+	readonly driver: "postgres" | "sqlite";
+	readonly url: string;
+}>()
+	.setClassMethodName("forRoot")
+	.build();
+
+@Module({})
+class DbModule extends ConfigurableModuleClass {}
+
 @Module({
-	imports: [ConfigModule.forRoot({ load: [dbConfig] })],
+	imports: [
+		ConfigModule.forRoot({ load: [dbConfig] }),
+		DbModule.forRootAsync(
+			factory({
+				imports: [ConfigModule.forFeature(dbConfig)],
+				inject: [dbConfig],
+				useFactory: ({ host, port }) => ({ driver: "postgres", url: `${host}:${port}` }),
+			}),
+		),
+	],
 	providers: [
 		UsersRepository,
 		DbHealth,
+		CheckedRepository,
 		provide(DB_OPTIONS, { useExisting: dbConfig }),
 		provide(DB_URL, { useValue: "postgres://localhost" }),
 		provide(Logger, { useClass: ConsoleLogger }),
