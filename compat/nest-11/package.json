@@ -1,0 +1,24 @@
+{
+	"name": "@nestmore/compat-nest-11",
+	"private": true,
+	"description": "Runs the compat suite against NestJS 11.",
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "vp test run"
+	},
+	"dependencies": {
+		"@nestjs/common": "11.2.14",
+		"@nestjs/config": "4.0.4",
+		"@nestjs/core": "11.2.14",
+		"@nestmore/compat-suite": "workspace:*",
+		"nestmore": "workspace:*",
+		"reflect-metadata": "catalog:",
+		"rxjs": "catalog:"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"vite-plus": "catalog:"
+	}
+}

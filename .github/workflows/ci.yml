@@ -32,9 +32,10 @@ jobs:
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
             - run: pnpm run format:check
+            # Lint and typecheck read the built types of the compat packages' nestmore.
+            - run: pnpm run build
             - run: pnpm run lint
             - run: pnpm run typecheck
-            - run: pnpm run build
             - run: pnpm run test
             - name: Check that checks left no changed or untracked files
               shell: bash

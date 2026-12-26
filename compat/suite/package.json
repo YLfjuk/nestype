@@ -1,0 +1,23 @@
+{
+	"name": "@nestmore/compat-suite",
+	"private": true,
+	"description": "Tests that each compat package runs against its own NestJS version.",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@standard-schema/spec": "1.1.0",
+		"nestmore": "workspace:*"
+	},
+	"devDependencies": {
+		"typescript": "catalog:",
+		"vite-plus": "catalog:"
+	},
+	"peerDependencies": {
+		"vite-plus": "catalog:"
+	}
+}

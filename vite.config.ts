@@ -68,6 +68,10 @@ export default defineConfig({
 			suspicious: "error",
 		},
 		rules: {
+			// NestJS needs reflect-metadata loaded before its decorators run.
+			"import/no-unassigned-import": ["error", { allow: ["reflect-metadata"] }],
+			// NestJS modules are often empty classes with a decorator.
+			"typescript/no-extraneous-class": ["error", { allowWithDecorator: true }],
 			"import/consistent-type-specifier-style": ["error", "prefer-top-level"],
 			"import/no-default-export": "error",
 			"typescript/consistent-type-definitions": ["error", "type"],

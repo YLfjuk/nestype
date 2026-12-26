@@ -24,6 +24,12 @@ updates:
           # The vite and vitest overrides in pnpm-workspace.yaml must match the
           # vite-plus version, so update vite-plus by hand together with them.
           - dependency-name: vite-plus
+          # Each compat package pins one NestJS major, and compat/nest-10 pins the
+          # oldest supported TypeScript. Change those versions by hand.
+          - dependency-name: "@nestjs/*"
+            update-types: [version-update:semver-major]
+          - dependency-name: typescript
+            update-types: [version-update:semver-major, version-update:semver-minor]
       groups:
           routine:
               update-types: [minor, patch]

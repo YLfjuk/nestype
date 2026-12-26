@@ -1,0 +1,21 @@
+{
+	// The compiler options of the NestJS 10 application template with strict checks.
+	// Its module resolution does not read package.json "exports".
+	"compilerOptions": {
+		"module": "commonjs",
+		// nestmore is a link to its source package, which has another NestJS version.
+		"paths": { "@nestjs/common": ["../node_modules/@nestjs/common"] },
+		"emitDecoratorMetadata": true,
+		"experimentalDecorators": true,
+		"allowSyntheticDefaultImports": true,
+		"target": "ES2021",
+		"skipLibCheck": true,
+		"strictNullChecks": true,
+		"noImplicitAny": true,
+		"strictBindCallApply": true,
+		"forceConsistentCasingInFileNames": true,
+		"noFallthroughCasesInSwitch": true,
+		"noEmit": true
+	},
+	"include": ["."]
+}

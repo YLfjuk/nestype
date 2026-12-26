@@ -1,6 +1,11 @@
 {
 	"$schema": "https://turborepo.com/schema.json",
 	"tasks": {
+		// Has no script. It makes a task rerun when a workspace dependency changes, without
+		// waiting for that dependency's build.
+		"transit": {
+			"dependsOn": ["^transit"]
+		},
 		"build": {
 			"dependsOn": ["^build"],
 			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"],
@@ -8,11 +13,13 @@
 		},
 		"typecheck": {
 			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"],
-			"outputs": []
+			"outputs": [],
+			"dependsOn": ["^transit"]
 		},
 		"test": {
 			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.base.json"],
-			"outputs": []
+			"outputs": [],
+			"dependsOn": ["^transit"]
 		}
 	}
 }

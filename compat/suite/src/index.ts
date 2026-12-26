@@ -1,0 +1,246 @@
+// Runs the same checks against the NestJS version of each compat package. The
+// package passes in its own NestJS and test modules, so every check resolves
+// providers with that version and reports to that package's test runner.
+import type { StandardSchemaV1 } from "@standard-schema/spec";
+import type * as Vitest from "vite-plus/test";
+
+import * as nestmore from "nestmore";
+import * as nestmoreConfig from "nestmore/config";
+
+const { optional, provide, token } = nestmore;
+const { ConfigValidationError, validated } = nestmoreConfig;
+
+type Key = string | symbol | (abstract new (...args: never) => unknown);
+
+type RootModule = {
+	readonly module: new () => unknown;
+	readonly imports?: Array<object>;
+	readonly providers?: Array<object>;
+};
+
+type ApplicationContext = {
+	get(token: Key): unknown;
+	close(): Promise<void>;
+};
+
+type ConfigFactory = () => Promise<Record<string, unknown>>;
+
+// Methods, so each NestJS version's wider signatures fit.
+type CompatModules = {
+	readonly vitest: Pick<typeof Vitest, "describe" | "expect" | "it">;
+	readonly NestFactory: {
+		createApplicationContext(
+			module: never,
+			options: { readonly logger: false; readonly abortOnError: false },
+		): Promise<ApplicationContext>;
+	};
+	readonly ConfigModule: {
+		forRoot(options: {
+			readonly isGlobal: boolean;
+			readonly ignoreEnvFile: boolean;
+			readonly load: Array<ConfigFactory>;
+		}): object;
+	};
+	readonly ConfigService: abstract new (...args: never) => unknown;
+	registerAs<T extends Record<string, unknown>>(
+		token: string,
+		factory: () => Promise<T>,
+	): nestmore.ConfigNamespace<T> & (() => Promise<T>);
+	/** Loads a package through its CommonJS entry point. */
+	requireCommonJs(id: string): Record<string, unknown>;
+};
+
+type Database = {
+	readonly url: string;
+	readonly replicas: number | undefined;
+};
+
+class Logger {
+	readonly name: string = "logger";
+}
+
+class Metrics {
+	readonly count: number = 0;
+}
+
+// NestJS identifies the root module by its class.
+// oxlint-disable-next-line typescript/no-extraneous-class
+class AppModule {}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+	typeof value === "object" && value !== null;
+
+// A minimal Standard Schema that turns a port string into a number.
+const DbSchema: StandardSchemaV1<
+	{ readonly host: string; readonly port: string },
+	{ readonly host: string; readonly port: number; readonly replicas?: number }
+> = {
+	"~standard": {
+		version: 1,
+		vendor: "compat",
+		validate: (value) => {
+			const host = isRecord(value) ? value["host"] : undefined;
+			const port = Number(isRecord(value) ? value["port"] : undefined);
+
+			return typeof host === "string" && Number.isInteger(port)
+				? { value: { host, port } }
+				: { issues: [{ message: "Expected a host and an integer port", path: ["port"] }] };
+		},
+	},
+};
+
+const DB = token<Database>()("DB");
+const DB_OPTIONS = token<{ readonly host: string; readonly port: number }>()("DB_OPTIONS");
+const DB_URL = token<string>()("DB_URL");
+const PRIMARY_DB = token<Database>()(Symbol("PRIMARY_DB"));
+const MISSING = token<number>()("MISSING");
+const PORT = token<number>()("PORT");
+const REPLICAS = token<number>()("REPLICAS");
+
+const keys = (module: object) => new Set(Object.keys(module));
+
+export const defineCompatSuite = (modules: CompatModules) => {
+	const { describe, expect, it } = modules.vitest;
+	const { NestFactory, ConfigModule, ConfigService } = modules;
+
+	const createContext = async (metadata: Omit<RootModule, "module">) =>
+		NestFactory.createApplicationContext(
+			// The root module matches each version's DynamicModule type, which the suite
+			// does not import.
+			// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+			{ module: AppModule, ...metadata } as RootModule as never,
+			{ logger: false, abortOnError: false },
+		);
+
+	const loadDbConfig = (port: string) =>
+		modules.registerAs(
+			"db",
+			validated(DbSchema, () => ({ host: "localhost", port })),
+		);
+
+	describe("providers", () => {
+		it("injects factory dependencies in inject order", async () => {
+			const context = await createContext({
+				providers: [
+					provide(DB_URL, { useValue: "postgres://localhost" }),
+					provide(Logger, { useClass: Logger }),
+					provide(DB, {
+						inject: [DB_URL, Logger, optional(MISSING), optional(Metrics)],
+						useFactory: (url, logger, replicas, metrics) => {
+							expect(logger).toBeInstanceOf(Logger);
+							expect(metrics).toBeUndefined();
+
+							return { url, replicas };
+						},
+					}),
+					provide(PRIMARY_DB, { useExisting: DB }),
+				],
+			});
+
+			expect(context.get(DB)).toEqual({ url: "postgres://localhost", replicas: undefined });
+			expect(context.get(PRIMARY_DB)).toBe(context.get(DB));
+			await context.close();
+		});
+
+		it("awaits async factories", async () => {
+			const context = await createContext({
+				providers: [
+					provide(DB, { useFactory: async () => ({ url: "async", replicas: 2 }) }),
+				],
+			});
+
+			expect(context.get(DB)).toEqual({ url: "async", replicas: 2 });
+			await context.close();
+		});
+	});
+
+	describe("config", () => {
+		it("injects a validated namespace and types ConfigService by path", async () => {
+			const dbConfig = loadDbConfig("5432");
+			const AppConfigService =
+				token<
+					nestmoreConfig.TypedConfigService<
+						nestmoreConfig.ConfigShape<{ db: typeof dbConfig }>
+					>
+				>()(ConfigService);
+
+			const context = await createContext({
+				imports: [
+					ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, load: [dbConfig] }),
+				],
+				providers: [
+					provide(DB_URL, {
+						inject: [dbConfig],
+						useFactory: ({ host, port }) => `postgres://${host}:${port}`,
+					}),
+					provide(PORT, {
+						inject: [AppConfigService],
+						useFactory: (config) => config.getOrThrow("db.port"),
+					}),
+					provide(REPLICAS, {
+						inject: [AppConfigService],
+						useFactory: (config) => config.get("db.replicas", 3),
+					}),
+				],
+			});
+
+			expect(context.get(DB_URL)).toBe("postgres://localhost:5432");
+			expect(context.get(PORT)).toBe(5432);
+			expect(context.get(REPLICAS)).toBe(3);
+			await context.close();
+		});
+
+		it("resolves a namespace by its key and through a typed token", async () => {
+			const dbConfig = loadDbConfig("5432");
+			const context = await createContext({
+				imports: [
+					ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, load: [dbConfig] }),
+				],
+				providers: [provide(DB_OPTIONS, { useExisting: dbConfig })],
+			});
+
+			expect(context.get(dbConfig.KEY)).toEqual({ host: "localhost", port: 5432 });
+			expect(context.get(DB_OPTIONS)).toBe(context.get(dbConfig.KEY));
+			await context.close();
+		});
+
+		it("replaces a namespace's value", async () => {
+			const dbConfig = loadDbConfig("5432");
+			const context = await createContext({
+				providers: [
+					provide(dbConfig, { useValue: { host: "test", port: 1 } }),
+					provide(DB_URL, { inject: [dbConfig], useFactory: ({ host }) => host }),
+				],
+			});
+
+			expect(context.get(DB_URL)).toBe("test");
+			await context.close();
+		});
+
+		it("fails to start when a namespace is invalid", async () => {
+			const dbConfig = loadDbConfig("not a port");
+
+			await expect(
+				createContext({
+					imports: [
+						ConfigModule.forRoot({
+							isGlobal: true,
+							ignoreEnvFile: true,
+							load: [dbConfig],
+						}),
+					],
+					providers: [
+						provide(DB_URL, { inject: [dbConfig], useFactory: (db) => db.host }),
+					],
+				}),
+			).rejects.toBeInstanceOf(ConfigValidationError);
+		});
+	});
+
+	describe("CommonJS entry points", () => {
+		it("load the same API", () => {
+			expect(keys(modules.requireCommonJs("nestmore"))).toEqual(keys(nestmore));
+			expect(keys(modules.requireCommonJs("nestmore/config"))).toEqual(keys(nestmoreConfig));
+		});
+	});
+};
